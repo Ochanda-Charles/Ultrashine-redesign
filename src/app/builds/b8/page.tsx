@@ -8,9 +8,9 @@ import { BuildGallery } from "@/components/sections/builds/BuildGallery";
 import { BuildCTA } from "@/components/sections/builds/BuildCTA";
 
 export const metadata: Metadata = {
-  title: "B8.5 A5 — Signature Build",
+  title: "B8.5A5 Mutetezi | 550BHP Audi A5 Custom Build by Ultra Shine Auto",
   description:
-    "The Ultrashine Signature Build: Audi A5 B8.5 transformed into a 550BHP performance sculpture. Full build story, specs, dyno results, and gallery.",
+    "The Ultra Shine Signature Build: Audi A5 B8.5 transformed into a 550BHP performance sculpture. Full build story, specs, dyno results, and gallery.",
 };
 
 export default function B8BuildPage() {

@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
         hostname: "*.ultrashineauto.co.ke",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
     ],
   },
 };

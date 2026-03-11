@@ -55,6 +55,7 @@ export interface ContactInfo {
   city: string;
   country: string;
   googleMapsUrl: string;
+  whatsappMessage: string;
   hours: { day: string; time: string }[];
   socials: { platform: string; url: string; label: string }[];
 }
@@ -418,12 +419,13 @@ export const wheelServices: WheelService[] = [
 // ─── Contact Information ────────────────────────────────────────────────────
 
 export const contactInfo: ContactInfo = {
-  phone: "+254 700 000 000",
+  phone: "+254 748 706 420",
   email: "info@ultrashineauto.co.ke",
-  address: "Industrial Area, Mombasa Road",
+  address: "Rangwe Rd, Industrial Area",
   city: "Nairobi",
   country: "Kenya",
-  googleMapsUrl: "https://maps.google.com/?q=Ultrashine+Auto+Nairobi",
+  googleMapsUrl: "https://maps.google.com/?q=Rangwe+Rd+Nairobi+Kenya",
+  whatsappMessage: "Hi Ultrashine Auto! I'd like to book a service.",
   hours: [
     { day: "Monday – Friday", time: "8:00 AM – 6:00 PM" },
     { day: "Saturday", time: "9:00 AM – 4:00 PM" },
@@ -447,8 +449,8 @@ export const contactInfo: ContactInfo = {
     },
     {
       platform: "WhatsApp",
-      url: "https://wa.me/254700000000",
-      label: "+254 700 000 000",
+      url: "https://wa.me/254748706420",
+      label: "+254 748 706 420",
     },
   ],
 };

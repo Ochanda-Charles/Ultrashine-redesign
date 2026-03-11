@@ -5,9 +5,9 @@ import { ProductsSection } from "@/components/sections/services/ProductsSection"
 import { ProcessTimeline } from "@/components/sections/services/ProcessTimeline";
 
 export const metadata: Metadata = {
-  title: "Services",
+  title: "Car Customization Services Nairobi | Wraps, PPF, Ceramic Coating",
   description:
-    "Explore Ultrashine Auto's full range of premium auto detailing services — paint correction, ceramic coating, PPF, vinyl wrapping, interior detailing, and more.",
+    "Full range of premium auto detailing services in Nairobi — paint correction, ceramic coating, PPF, vinyl wrapping, window tinting, interior detailing, and more.",
 };
 
 export default function ServicesPage() {

@@ -6,9 +6,9 @@ import { StatsSection } from "@/components/sections/about/StatsSection";
 import { LeadershipSection } from "@/components/sections/about/LeadershipSection";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Ultra Shine Auto | Award-Winning Auto Body Shop Nairobi",
   description:
-    "Learn about Ultrashine Auto — East Africa's premier auto detailing studio. Our story, mission, values, and the passionate team behind every flawless finish.",
+    "Meet the team behind East Africa's premier auto detailing studio. Our story, mission, values, and the passionate experts behind every flawless finish.",
 };
 
 export default function AboutPage() {

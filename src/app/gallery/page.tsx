@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, Star } from "lucide-react";
@@ -40,6 +40,18 @@ export default function GalleryPage() {
       prev === null ? null : prev === filtered.length - 1 ? 0 : prev + 1
     );
   }, [filtered.length]);
+
+  // Keyboard navigation for lightbox
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (lightboxIndex === null) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [lightboxIndex, goPrev, goNext]);
 
   return (
     <main>
@@ -84,7 +96,7 @@ export default function GalleryPage() {
             initial="hidden"
             animate="visible"
             transition={{ ...smoothTransition, delay: 0.3 }}
-            className="flex flex-wrap justify-center gap-2"
+            className="flex gap-2 overflow-x-auto pb-2 scrollbar-none sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0"
           >
             {galleryCategories.map((cat) => (
               <button
@@ -93,7 +105,7 @@ export default function GalleryPage() {
                   setActiveFilter(cat);
                   setLightboxIndex(null);
                 }}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                   activeFilter === cat
                     ? "bg-gold-500 text-charcoal-900 shadow-lg shadow-gold-500/20"
                     : "border border-charcoal-600 text-charcoal-300 hover:border-gold-500/30 hover:text-white"
@@ -131,6 +143,7 @@ export default function GalleryPage() {
                     src={item.src}
                     alt={item.alt}
                     fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {/* Hover overlay */}

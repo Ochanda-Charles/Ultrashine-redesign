@@ -8,6 +8,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
@@ -29,18 +30,20 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Ultrashine Auto | East Africa's Premier Auto Detailing Studio",
-    template: "%s | Ultrashine Auto",
+    default:
+      "Ultra Shine Auto | Premium Car Wrapping, Detailing & Ceramic Coating in Nairobi",
+    template: "%s | Ultra Shine Auto",
   },
   description:
-    "Professional auto detailing, paint protection, ceramic coating, and custom builds. Transforming vehicles to showroom perfection since 2018.",
+    "East Africa's premier auto detailing studio. Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
   metadataBase: new URL("https://ultrashineauto.co.ke"),
   openGraph: {
-    title: "Ultrashine Auto | East Africa's Premier Auto Detailing Studio",
+    title:
+      "Ultra Shine Auto | Premium Car Wrapping, Detailing & Ceramic Coating in Nairobi",
     description:
-      "Professional auto detailing, paint protection, ceramic coating, and custom builds.",
+      "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi.",
     url: "https://ultrashineauto.co.ke",
-    siteName: "Ultrashine Auto",
+    siteName: "Ultra Shine Auto",
     locale: "en_KE",
     type: "website",
   },
@@ -59,6 +62,7 @@ export default function RootLayout({
         <Navbar />
         <PageTransition>{children}</PageTransition>
         <Footer />
+        <FloatingWhatsApp />
       </body>
     </html>
   );

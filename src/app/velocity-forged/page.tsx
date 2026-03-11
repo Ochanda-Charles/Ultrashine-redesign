@@ -148,6 +148,7 @@ export default function VelocityForgedPage() {
                     src={wheel.image}
                     alt={wheel.name}
                     fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-charcoal-800 via-transparent to-transparent" />
@@ -282,6 +283,7 @@ export default function VelocityForgedPage() {
                   src={img.src}
                   alt={img.alt}
                   fill
+                  sizes="(max-width: 640px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10 transition-colors duration-300 group-hover:ring-gold-500/30" />

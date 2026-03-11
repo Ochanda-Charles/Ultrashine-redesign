@@ -4,9 +4,9 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Builds",
+  title: "Signature Builds | Performance Transformations by Ultra Shine Auto",
   description:
-    "Explore Ultrashine Auto's signature performance builds and transformations. From full engine builds to complete detailing overhauls.",
+    "Explore Ultra Shine Auto's signature performance builds and transformations. From full engine builds to complete detailing overhauls in Nairobi.",
 };
 
 const signatureBuild = {
