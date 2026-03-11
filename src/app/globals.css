@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
+  /* Brand Colors */
+  --color-gold-50: #FFF9E6;
+  --color-gold-100: #FFF0BF;
+  --color-gold-200: #FFE799;
+  --color-gold-300: #FFDB66;
+  --color-gold-400: #FFD233;
+  --color-gold-500: #C8A830;
+  --color-gold-600: #A68B28;
+  --color-gold-700: #7D6820;
+  --color-gold-800: #544618;
+  --color-gold-900: #2B2310;
+
+  --color-charcoal-50: #F2F2F2;
+  --color-charcoal-100: #E0E0E0;
+  --color-charcoal-200: #BDBDBD;
+  --color-charcoal-300: #9E9E9E;
+  --color-charcoal-400: #757575;
+  --color-charcoal-500: #4A4A4A;
+  --color-charcoal-600: #3A3A3A;
+  --color-charcoal-700: #2D2D2D;
+  --color-charcoal-800: #1A1A1A;
+  --color-charcoal-900: #0D0D0D;
+
+  --color-cream-50: #FFFDF7;
+  --color-cream-100: #FFF8E7;
+  --color-cream-200: #FFF3D6;
+  --color-cream-300: #FFEDC4;
+  --color-cream-400: #FFE4A8;
+  --color-cream-500: #F5E6D0;
+
+  --color-racing-red: #C41E3A;
+  --color-racing-red-light: #D94F63;
+  --color-racing-red-dark: #9B1830;
+
+  --color-emerald-accent: #2D8B57;
+  --color-emerald-light: #4CAF7A;
+  --color-emerald-dark: #1F6B40;
+
+  /* Fonts */
+  --font-display: var(--font-playfair-display);
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* Background & Foreground */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --background: #FFFDF7;
+  --foreground: #1A1A1A;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0D0D0D;
+    --foreground: #F2F2F2;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
