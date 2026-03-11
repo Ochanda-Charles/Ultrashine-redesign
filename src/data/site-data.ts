@@ -193,6 +193,60 @@ export const services: Service[] = [
     image: "/images/services/window-tinting.jpg",
     icon: "Sun",
   },
+  {
+    id: "vinyl-wrapping",
+    title: "Vinyl Wrapping",
+    tagline: "Complete color change, limitless possibilities",
+    description:
+      "Transform your vehicle's appearance with premium vinyl wraps. Choose from hundreds of colors and finishes including matte, satin, gloss, and textured options — all fully reversible and paint-safe.",
+    features: [
+      "Full body color change",
+      "Partial wraps & accents",
+      "Matte, satin & gloss finishes",
+      "Chrome delete",
+      "Custom designs & graphics",
+      "Paint-safe & reversible",
+    ],
+    priceRange: "KSh 60,000 – 350,000",
+    image: "/images/services/vinyl-wrapping.jpg",
+    icon: "Palette",
+  },
+  {
+    id: "headlight-restoration",
+    title: "Headlight Restoration",
+    tagline: "Crystal-clear visibility restored",
+    description:
+      "Professional headlight restoration that removes yellowing, haze, and oxidation. Includes UV-resistant clear coat to keep your headlights crystal clear for years to come.",
+    features: [
+      "Oxidation removal",
+      "UV clear coat protection",
+      "Improved night visibility",
+      "Fog light restoration",
+      "Taillight restoration",
+      "Lens polishing",
+    ],
+    priceRange: "KSh 3,000 – 12,000",
+    image: "/images/services/headlight-restoration.jpg",
+    icon: "Lightbulb",
+  },
+  {
+    id: "engine-bay-detailing",
+    title: "Engine Bay Detailing",
+    tagline: "Under the hood perfection",
+    description:
+      "Thorough engine bay cleaning and dressing that removes grease, grime, and contaminants. Finished with protective dressings for a clean, showroom-quality engine compartment.",
+    features: [
+      "Degreasing & steam cleaning",
+      "Plastic & rubber dressing",
+      "Metal polishing",
+      "Hose & wire protection",
+      "Corrosion prevention",
+      "Photo-ready finish",
+    ],
+    priceRange: "KSh 5,000 – 15,000",
+    image: "/images/services/engine-bay.jpg",
+    icon: "Wrench",
+  },
 ];
 
 // ─── Awards & Recognition ───────────────────────────────────────────────────
@@ -230,25 +284,25 @@ export const awards: Award[] = [
 
 export const team: TeamMember[] = [
   {
-    name: "Charles Maina",
+    name: "Jose",
     role: "Founder & Lead Detailer",
-    bio: "With over 8 years in the auto detailing industry, Charles founded Ultrashine Auto with a vision to bring world-class detailing standards to East Africa. Certified by IDA and XPEL.",
-    image: "/images/team/charles.jpg",
+    bio: "With a relentless passion for perfection, Jose founded Ultrashine Auto to bring world-class detailing to East Africa. IDA and XPEL certified, he leads every major project with hands-on expertise.",
+    image: "/images/team/jose.jpg",
     specialties: ["Paint Correction", "Ceramic Coating", "PPF Installation"],
   },
   {
-    name: "David Ochieng",
+    name: "Melvin",
     role: "Senior Detailer",
-    bio: "David brings precision and artistry to every vehicle he touches. Specializing in multi-stage paint correction and ceramic coatings with 5 years of experience.",
-    image: "/images/team/david.jpg",
-    specialties: ["Paint Correction", "Interior Detailing"],
+    bio: "Melvin brings precision and artistry to every vehicle he touches. Specializing in multi-stage paint correction and ceramic coatings with 5 years of experience.",
+    image: "/images/team/melvin.jpg",
+    specialties: ["Paint Correction", "Interior Detailing", "Window Tinting"],
   },
   {
-    name: "Sarah Wanjiku",
+    name: "Esther",
     role: "Operations Manager",
-    bio: "Sarah ensures every client receives a premium experience from booking to delivery. She manages scheduling, quality control, and client relationships.",
-    image: "/images/team/sarah.jpg",
-    specialties: ["Client Relations", "Quality Assurance"],
+    bio: "Esther ensures every client receives a premium experience from booking to delivery. She manages scheduling, quality control, and client relationships with meticulous care.",
+    image: "/images/team/esther.jpg",
+    specialties: ["Client Relations", "Quality Assurance", "Scheduling"],
   },
 ];
 
@@ -435,8 +489,8 @@ export const testimonials = [
 // ─── Stats ──────────────────────────────────────────────────────────────────
 
 export const stats = [
-  { label: "Vehicles Detailed", value: "2,500+" },
-  { label: "Years Experience", value: "6+" },
-  { label: "5-Star Reviews", value: "500+" },
-  { label: "Ceramic Coatings Applied", value: "1,200+" },
+  { label: "Vehicles Detailed", value: "1,000+", numericValue: 1000 },
+  { label: "Years Experience", value: "5+", numericValue: 5 },
+  { label: "Customer Satisfaction", value: "95%", numericValue: 95 },
+  { label: "Support Availability", value: "24/7", numericValue: 24 },
 ] as const;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -66,9 +67,16 @@ export function Navbar() {
           <div className="flex-1">
             <Link
               href="/"
-              className="font-display text-2xl font-bold text-white transition-opacity hover:opacity-80"
+              className="transition-opacity hover:opacity-80"
             >
-              Ultra<span className="text-gold-400">shine</span>
+              <Image
+                src="/ultrashine_auto_logo.png"
+                alt="Ultrashine Auto"
+                width={160}
+                height={48}
+                priority
+                className="h-10 w-auto"
+              />
             </Link>
           </div>
 
