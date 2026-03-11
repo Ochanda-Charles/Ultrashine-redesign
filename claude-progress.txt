@@ -12,10 +12,25 @@ ULTRASHINE AUTO — BUILD PROGRESS TRACKER
 [x] Create CLAUDE.md with project conventions
 [x] Initial commit
 
-[ ] Build Navbar component (src/components/layout/Navbar.tsx)
-[ ] Build Footer component (src/components/layout/Footer.tsx)
-[ ] Build PageTransition component (src/components/layout/PageTransition.tsx)
-[ ] Build UI primitives (Button, Card, Badge, SectionHeading, etc.)
+[x] Build Navbar component (src/components/layout/Navbar.tsx)
+    - Fixed top, transparent→solid on scroll (IntersectionObserver)
+    - Logo left, centered nav links, gold CTA right
+    - Mobile: hamburger → full-screen overlay with staggered link reveals
+    - Active link highlighting via pathname
+[x] Build Footer component (src/components/layout/Footer.tsx)
+    - 4-column: Brand, Quick Links, Services, Contact
+    - Gold top border, social icons, copyright with year
+[x] Build PageTransition component (src/components/layout/PageTransition.tsx)
+    - Framer Motion AnimatePresence, fade + Y-translate between routes
+[x] Build UI primitives (Button, SectionHeading, AnimatedCounter, BrandTicker, Card)
+    - Button: primary/gold, outline, ghost, WhatsApp variants + buttonStyles helper
+    - SectionHeading: title + optional subtitle/label with scroll reveal
+    - AnimatedCounter: count-up on scroll into view (useInView + rAF)
+    - BrandTicker: infinite horizontal marquee with configurable speed
+    - Card: hover lift + shadow + gold glow
+[x] Update root layout with Navbar, Footer, PageTransition, dark theme default
+[x] Update globals.css: dark defaults, WhatsApp color, marquee animation, custom scrollbar
+[x] Update navigation order: Home, About, Services, Builds, Gallery, Contact, Velocity Forged
 [ ] Build Home page sections (Hero, Services overview, Featured builds, Testimonials, CTA)
 [ ] Build Services page
 [ ] Build Gallery page

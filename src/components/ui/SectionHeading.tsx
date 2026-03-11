@@ -1,0 +1,49 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { fadeInUp, smoothTransition, viewportOnce } from "@/lib/animations";
+
+interface SectionHeadingProps {
+  title: string;
+  subtitle?: string;
+  label?: string;
+  align?: "left" | "center";
+}
+
+export function SectionHeading({
+  title,
+  subtitle,
+  label,
+  align = "center",
+}: SectionHeadingProps) {
+  const centered = align === "center";
+
+  return (
+    <motion.div
+      variants={fadeInUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewportOnce}
+      transition={smoothTransition}
+      className={`mb-12 ${centered ? "text-center" : "text-left"}`}
+    >
+      {label && (
+        <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
+          {label}
+        </span>
+      )}
+      <h2 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+        {title}
+      </h2>
+      {subtitle && (
+        <p
+          className={`mt-4 max-w-2xl text-lg text-charcoal-300 ${
+            centered ? "mx-auto" : ""
+          }`}
+        >
+          {subtitle}
+        </p>
+      )}
+    </motion.div>
+  );
+}

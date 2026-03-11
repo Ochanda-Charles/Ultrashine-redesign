@@ -74,12 +74,12 @@ export const siteMetadata = {
 
 export const navigation = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Builds", href: "/builds" },
-  { label: "Wheels", href: "/wheels" },
   { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Builds", href: "/builds" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "/contact" },
+  { label: "Velocity Forged", href: "/velocity-forged" },
 ] as const;
 
 // ─── Services ───────────────────────────────────────────────────────────────
