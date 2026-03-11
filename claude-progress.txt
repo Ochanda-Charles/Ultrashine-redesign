@@ -31,7 +31,16 @@ ULTRASHINE AUTO — BUILD PROGRESS TRACKER
 [x] Update root layout with Navbar, Footer, PageTransition, dark theme default
 [x] Update globals.css: dark defaults, WhatsApp color, marquee animation, custom scrollbar
 [x] Update navigation order: Home, About, Services, Builds, Gallery, Contact, Velocity Forged
-[ ] Build Home page sections (Hero, Services overview, Featured builds, Testimonials, CTA)
+[x] Build Home page sections (src/components/sections/home/)
+    - HeroSection: Full-viewport, noise overlay, staggered char animation, dual CTAs, car image with CSS reflection, "ULTRA SHINE" watermark
+    - BrandTickerSection: Infinite CSS marquee with 9 brand names (Audi, Porsche, Mercedes-Benz, BMW, Range Rover, Volvo, Toyota, Subaru, VW)
+    - WhyChooseSection: 4 feature cards in grid, lucide-react icons, GSAP ScrollTrigger staggered reveal, cream/off-white bg
+    - FeaturedBuildSection: Split layout, parallax car image (GSAP), animated counters (JetBrains Mono), "MUTETEZI" watermark
+    - ServicesPreviewSection: 3 service cards (Color Swap, PPF, Ceramic Coating), image hover zoom + overlay, Framer Motion stagger
+    - AwardsSection: 4 award cards with year badge counters, cream bg, hover gold glow
+    - TestimonialsSection: Rotating quotes with AnimatePresence, star ratings, large quotation mark, auto-advance + dots
+    - CTABannerSection: Full-width gradient, WhatsApp CTA + phone, decorative gradient orbs
+    - Composed all sections in src/app/page.tsx
 [ ] Build Services page
 [ ] Build Gallery page
 [ ] Build Builds page (before/after showcase)
