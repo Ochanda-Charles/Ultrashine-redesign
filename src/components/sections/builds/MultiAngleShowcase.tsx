@@ -18,22 +18,22 @@ interface Angle {
 
 const angles: Angle[] = [
   {
-    src: "/b81.jpg",
+    src: "/ultrashine_transparent.png",
     label: "Front Profile",
     caption: "Aggressive stance with carbon fiber splitter and signature lighting",
   },
   {
-    src: "/b82.jpg",
+    src: "/ultrashine_transparent2.png",
     label: "Side Profile",
     caption: "Clean lines accentuated by the lowered suspension and forged wheels",
   },
   {
-    src: "/b83.jpg",
+    src: "/ultrashine_transparent.png",
     label: "Rear Three-Quarter",
     caption: "Carbon diffuser and quad exhaust tips define the rear presence",
   },
   {
-    src: "/b84.jpg",
+    src: "/ultrashine_transparent2.png",
     label: "Detail Shot",
     caption: "Ceramic Pro 9H coating delivering mirror-like depth and clarity",
   },

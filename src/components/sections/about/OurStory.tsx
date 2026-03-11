@@ -91,7 +91,7 @@ export function OurStory() {
           <div className="story-image relative overflow-hidden rounded-2xl opacity-0">
             <div className="aspect-[4/5] relative">
               <Image
-                src="/images/services/paint-correction.jpg"
+                src="/ultrashine_transparent.png"
                 alt="Ultrashine Auto workshop"
                 fill
                 className="object-cover"

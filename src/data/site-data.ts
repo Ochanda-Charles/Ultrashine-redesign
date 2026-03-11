@@ -67,7 +67,7 @@ export const siteMetadata = {
   description:
     "Professional auto detailing, paint protection, ceramic coating, and custom builds. Transforming vehicles to showroom perfection since 2018.",
   url: "https://ultrashineauto.co.ke",
-  ogImage: "/images/og-image.jpg",
+  ogImage: "/ultrashine_auto_logo.png",
 } as const;
 
 // ─── Navigation ─────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ export const services: Service[] = [
       "Oxidation treatment",
     ],
     priceRange: "KSh 15,000 – 60,000",
-    image: "/images/services/paint-correction.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Sparkles",
   },
   {
@@ -118,7 +118,7 @@ export const services: Service[] = [
       "Annual maintenance plans",
     ],
     priceRange: "KSh 40,000 – 150,000",
-    image: "/images/services/ceramic-coating.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Shield",
   },
   {
@@ -136,7 +136,7 @@ export const services: Service[] = [
       "Matte & gloss finishes",
     ],
     priceRange: "KSh 80,000 – 400,000",
-    image: "/images/services/ppf.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "ShieldCheck",
   },
   {
@@ -154,7 +154,7 @@ export const services: Service[] = [
       "Interior ceramic coating",
     ],
     priceRange: "KSh 8,000 – 35,000",
-    image: "/images/services/interior-detailing.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Armchair",
   },
   {
@@ -172,7 +172,7 @@ export const services: Service[] = [
       "Glass treatment",
     ],
     priceRange: "KSh 5,000 – 25,000",
-    image: "/images/services/exterior-detailing.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Car",
   },
   {
@@ -190,7 +190,7 @@ export const services: Service[] = [
       "Lifetime warranty",
     ],
     priceRange: "KSh 12,000 – 45,000",
-    image: "/images/services/window-tinting.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Sun",
   },
   {
@@ -208,7 +208,7 @@ export const services: Service[] = [
       "Paint-safe & reversible",
     ],
     priceRange: "KSh 60,000 – 350,000",
-    image: "/images/services/vinyl-wrapping.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Palette",
   },
   {
@@ -226,7 +226,7 @@ export const services: Service[] = [
       "Lens polishing",
     ],
     priceRange: "KSh 3,000 – 12,000",
-    image: "/images/services/headlight-restoration.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Lightbulb",
   },
   {
@@ -244,7 +244,7 @@ export const services: Service[] = [
       "Photo-ready finish",
     ],
     priceRange: "KSh 5,000 – 15,000",
-    image: "/images/services/engine-bay.jpg",
+    image: "/ultrashine_transparent.png",
     icon: "Wrench",
   },
 ];
@@ -287,21 +287,21 @@ export const team: TeamMember[] = [
     name: "Jose",
     role: "Founder & Lead Detailer",
     bio: "With a relentless passion for perfection, Jose founded Ultrashine Auto to bring world-class detailing to East Africa. IDA and XPEL certified, he leads every major project with hands-on expertise.",
-    image: "/images/team/jose.jpg",
+    image: "/ultrashine_transparent.png",
     specialties: ["Paint Correction", "Ceramic Coating", "PPF Installation"],
   },
   {
     name: "Melvin",
     role: "Senior Detailer",
     bio: "Melvin brings precision and artistry to every vehicle he touches. Specializing in multi-stage paint correction and ceramic coatings with 5 years of experience.",
-    image: "/images/team/melvin.jpg",
+    image: "/ultrashine_transparent.png",
     specialties: ["Paint Correction", "Interior Detailing", "Window Tinting"],
   },
   {
     name: "Esther",
     role: "Operations Manager",
     bio: "Esther ensures every client receives a premium experience from booking to delivery. She manages scheduling, quality control, and client relationships with meticulous care.",
-    image: "/images/team/esther.jpg",
+    image: "/ultrashine_transparent.png",
     specialties: ["Client Relations", "Quality Assurance", "Scheduling"],
   },
 ];
@@ -316,8 +316,8 @@ export const builds: Build[] = [
     description:
       "Complete paint correction, ceramic coating, PPF full body wrap, and interior restoration. This G63 went from daily-driven to showroom-ready in 5 days.",
     services: ["Paint Correction", "Ceramic Coating", "PPF", "Interior Detailing"],
-    beforeImage: "/images/builds/g63-before.jpg",
-    afterImage: "/images/builds/g63-after.jpg",
+    beforeImage: "/ultrashine_transparent2.png",
+    afterImage: "/ultrashine_transparent.png",
     testimonial: {
       quote:
         "I couldn't believe it was the same car. Ultrashine brought my G-Wagon back to life!",
@@ -331,8 +331,8 @@ export const builds: Build[] = [
     description:
       "Extensive exterior detail with two-stage paint correction, graphene ceramic coating, and complete interior rejuvenation including leather treatment.",
     services: ["Paint Correction", "Ceramic Coating", "Interior Detailing"],
-    beforeImage: "/images/builds/rr-sport-before.jpg",
-    afterImage: "/images/builds/rr-sport-after.jpg",
+    beforeImage: "/ultrashine_transparent2.png",
+    afterImage: "/ultrashine_transparent.png",
     testimonial: {
       quote:
         "The attention to detail is unmatched. My Range Rover has never looked this good, not even when it was brand new.",
@@ -346,8 +346,8 @@ export const builds: Build[] = [
     description:
       "Full front PPF protection, ceramic coating on remaining panels, window tinting, and wheel ceramic coating for this brand-new LC300.",
     services: ["PPF", "Ceramic Coating", "Window Tinting"],
-    beforeImage: "/images/builds/lc300-before.jpg",
-    afterImage: "/images/builds/lc300-after.jpg",
+    beforeImage: "/ultrashine_transparent2.png",
+    afterImage: "/ultrashine_transparent.png",
   },
   {
     id: "bmw-m4-full-detail",
@@ -361,8 +361,8 @@ export const builds: Build[] = [
       "Ceramic Coating",
       "Wheel Coating",
     ],
-    beforeImage: "/images/builds/m4-before.jpg",
-    afterImage: "/images/builds/m4-after.jpg",
+    beforeImage: "/ultrashine_transparent2.png",
+    afterImage: "/ultrashine_transparent.png",
     testimonial: {
       quote:
         "Absolute perfection. The team at Ultrashine treated my M4 like it was their own.",
@@ -385,7 +385,7 @@ export const wheelServices: WheelService[] = [
       "High-gloss finish",
       "Heat resistant up to 700°C",
     ],
-    image: "/images/wheels/ceramic-coating.jpg",
+    image: "/ultrashine_transparent.png",
   },
   {
     id: "wheel-restoration",
@@ -398,7 +398,7 @@ export const wheelServices: WheelService[] = [
       "Custom finishes",
       "Diamond cut refurbishment",
     ],
-    image: "/images/wheels/restoration.jpg",
+    image: "/ultrashine_transparent.png",
   },
   {
     id: "caliper-painting",
@@ -411,7 +411,7 @@ export const wheelServices: WheelService[] = [
       "Brand logo application",
       "Clear coat protection",
     ],
-    image: "/images/wheels/caliper-painting.jpg",
+    image: "/ultrashine_transparent.png",
   },
 ];
 
@@ -494,3 +494,227 @@ export const stats = [
   { label: "Customer Satisfaction", value: "95%", numericValue: 95 },
   { label: "Support Availability", value: "24/7", numericValue: 24 },
 ] as const;
+
+// ─── Gallery ───────────────────────────────────────────────────────────────
+
+export interface GalleryItem {
+  id: string;
+  src: string;
+  alt: string;
+  category: string;
+  vehicle: string;
+  description: string;
+  span?: string;
+}
+
+export const galleryCategories = [
+  "All",
+  "Custom Paint",
+  "Leather",
+  "PPF",
+  "Ceramic",
+  "Wraps",
+  "Tint",
+  "Detailing",
+  "Interior",
+] as const;
+
+export const galleryItems: GalleryItem[] = [
+  {
+    id: "g1",
+    src: "/ultrashine_transparent.png",
+    alt: "Mercedes G63 ceramic coating",
+    category: "Ceramic",
+    vehicle: "Mercedes-AMG G63",
+    description:
+      "Full exterior Ceramic Pro 9H coating delivering mirror-like depth on this G-Wagon.",
+    span: "sm:col-span-2 sm:row-span-2",
+  },
+  {
+    id: "g2",
+    src: "/ultrashine_transparent.png",
+    alt: "BMW M4 paint correction",
+    category: "Custom Paint",
+    vehicle: "BMW M4 Competition",
+    description:
+      "Multi-stage paint correction removing years of swirl marks and restoring factory brilliance.",
+  },
+  {
+    id: "g3",
+    src: "/ultrashine_transparent.png",
+    alt: "Range Rover PPF installation",
+    category: "PPF",
+    vehicle: "Range Rover Sport",
+    description:
+      "XPEL Ultimate Plus full-body PPF wrap for invisible protection against road debris.",
+  },
+  {
+    id: "g4",
+    src: "/ultrashine_transparent.png",
+    alt: "Audi A5 vinyl wrap",
+    category: "Wraps",
+    vehicle: "Audi A5 B8.5",
+    description:
+      "Satin black vinyl wrap with gloss carbon accents — a complete color transformation.",
+    span: "sm:col-span-2",
+  },
+  {
+    id: "g5",
+    src: "/ultrashine_transparent.png",
+    alt: "Land Cruiser window tint",
+    category: "Tint",
+    vehicle: "Toyota Land Cruiser 300",
+    description:
+      "Ceramic window film at 15% all around for heat rejection, UV protection, and privacy.",
+  },
+  {
+    id: "g6",
+    src: "/ultrashine_transparent.png",
+    alt: "Mercedes interior detailing",
+    category: "Interior",
+    vehicle: "Mercedes S-Class",
+    description:
+      "Deep interior restoration including leather treatment, dashboard UV protection, and ceramic coating.",
+  },
+  {
+    id: "g7",
+    src: "/ultrashine_transparent.png",
+    alt: "Porsche 911 ceramic coating",
+    category: "Ceramic",
+    vehicle: "Porsche 911 Turbo S",
+    description:
+      "4-layer Ceramic Pro 9H coating on Guards Red — depth and gloss that stops people in their tracks.",
+  },
+  {
+    id: "g8",
+    src: "/ultrashine_transparent.png",
+    alt: "BMW X5 leather restoration",
+    category: "Leather",
+    vehicle: "BMW X5 M50i",
+    description:
+      "Complete leather cleaning, conditioning, and ceramic protection for the full Merino interior.",
+    span: "sm:col-span-2",
+  },
+  {
+    id: "g9",
+    src: "/ultrashine_transparent.png",
+    alt: "Lexus LX exterior detailing",
+    category: "Detailing",
+    vehicle: "Lexus LX 600",
+    description:
+      "Full exterior detail with clay bar decontamination, machine polish, and paint sealant.",
+  },
+  {
+    id: "g10",
+    src: "/ultrashine_transparent.png",
+    alt: "VW Golf R vinyl wrap",
+    category: "Wraps",
+    vehicle: "VW Golf R",
+    description:
+      "Nardo Grey full wrap with chrome delete — subtle aggression for the hot hatch.",
+  },
+  {
+    id: "g11",
+    src: "/ultrashine_transparent.png",
+    alt: "Audi Q8 PPF",
+    category: "PPF",
+    vehicle: "Audi Q8 S-Line",
+    description:
+      "Full front-end PPF with self-healing technology — rock chips and road rash, solved.",
+  },
+  {
+    id: "g12",
+    src: "/ultrashine_transparent.png",
+    alt: "Toyota Prado paint correction",
+    category: "Custom Paint",
+    vehicle: "Toyota Prado VX",
+    description:
+      "Two-stage paint correction followed by graphene ceramic coating for long-lasting protection.",
+    span: "sm:col-span-2 sm:row-span-2",
+  },
+];
+
+// ─── Velocity Forged Wheels ────────────────────────────────────────────────
+
+export interface VelocityWheel {
+  id: string;
+  name: string;
+  tagline: string;
+  specs: { label: string; value: string }[];
+  image: string;
+}
+
+export const velocityWheels: VelocityWheel[] = [
+  {
+    id: "vf-001",
+    name: "VF-R1 Monoblock",
+    tagline: "Lightweight track performance",
+    specs: [
+      { label: "Size", value: '18"–22"' },
+      { label: "Weight", value: "From 8.2 kg" },
+      { label: "Construction", value: "Monoblock Forged" },
+      { label: "Finish", value: "Brushed Titanium" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+  {
+    id: "vf-002",
+    name: "VF-GT5 Split",
+    tagline: "Aggressive concave profile",
+    specs: [
+      { label: "Size", value: '19"–23"' },
+      { label: "Weight", value: "From 9.0 kg" },
+      { label: "Construction", value: "2-Piece Forged" },
+      { label: "Finish", value: "Gloss Black / Machined" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+  {
+    id: "vf-003",
+    name: "VF-S7 Mesh",
+    tagline: "Classic motorsport heritage",
+    specs: [
+      { label: "Size", value: '18"–21"' },
+      { label: "Weight", value: "From 7.8 kg" },
+      { label: "Construction", value: "Monoblock Forged" },
+      { label: "Finish", value: "Satin Bronze" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+  {
+    id: "vf-004",
+    name: "VF-10 Directional",
+    tagline: "Aerodynamic flow design",
+    specs: [
+      { label: "Size", value: '20"–24"' },
+      { label: "Weight", value: "From 9.5 kg" },
+      { label: "Construction", value: "3-Piece Forged" },
+      { label: "Finish", value: "Polished Aluminum" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+  {
+    id: "vf-005",
+    name: "VF-RS3 Concave",
+    tagline: "Deep dish luxury",
+    specs: [
+      { label: "Size", value: '19"–22"' },
+      { label: "Weight", value: "From 8.8 kg" },
+      { label: "Construction", value: "2-Piece Forged" },
+      { label: "Finish", value: "Matte Gunmetal" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+  {
+    id: "vf-006",
+    name: "VF-X1 Off-Road",
+    tagline: "Rugged forged strength",
+    specs: [
+      { label: "Size", value: '17"–22"' },
+      { label: "Weight", value: "From 10.2 kg" },
+      { label: "Construction", value: "Monoblock Forged" },
+      { label: "Finish", value: "Satin Black" },
+    ],
+    image: "/ultrashine_transparent2.png",
+  },
+];

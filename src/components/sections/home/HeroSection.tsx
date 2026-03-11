@@ -72,9 +72,9 @@ export function HeroSection() {
         </span>
       </div>
 
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 py-32 lg:grid-cols-2 lg:py-0">
-        {/* Left: copy */}
-        <div className="flex flex-col gap-6">
+      {/* Left: copy — stays within max-w container */}
+      <div className="relative z-20 mx-auto w-full max-w-7xl px-6 py-32 lg:py-0">
+        <div className="flex flex-col gap-6 lg:max-w-[50%]">
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -109,45 +109,45 @@ export function HeroSection() {
             </Link>
           </motion.div>
         </div>
-
-        {/* Right: hero car image with reflection */}
-        <motion.div
-          initial={{ opacity: 0, x: 60 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.6, duration: 1, ease: charEase }}
-          className="relative hidden lg:block"
-        >
-          <div className="relative">
-            <Image
-              src="/images/hero-car.png"
-              alt="Premium detailed vehicle"
-              width={800}
-              height={500}
-              priority
-              className="relative z-10 w-full object-contain"
-            />
-            {/* Reflection */}
-            <div
-              className="pointer-events-none absolute bottom-0 left-0 z-0 w-full overflow-hidden"
-              style={{
-                transform: "scaleY(-1)",
-                height: "40%",
-                maskImage: "linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 70%)",
-                WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 70%)",
-              }}
-            >
-              <Image
-                src="/images/hero-car.png"
-                alt=""
-                width={800}
-                height={500}
-                className="w-full object-contain"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-        </motion.div>
       </div>
+
+      {/* Right: hero image — breaks out to viewport edge */}
+      <motion.div
+        initial={{ opacity: 0, x: 60 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.6, duration: 1, ease: charEase }}
+        className="absolute right-0 bottom-0 z-20 hidden h-full w-[55%] items-center lg:flex"
+      >
+        <div className="relative w-full">
+          <Image
+            src="/ultrashine_transparent.png"
+            alt="Premium detailed vehicle"
+            width={1200}
+            height={750}
+            priority
+            className="relative z-10 h-auto w-full object-contain object-right-bottom"
+          />
+          {/* Reflection */}
+          <div
+            className="pointer-events-none absolute bottom-0 left-0 z-0 w-full overflow-hidden"
+            style={{
+              transform: "scaleY(-1)",
+              height: "30%",
+              maskImage: "linear-gradient(to top, rgba(0,0,0,0.12) 0%, transparent 60%)",
+              WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.12) 0%, transparent 60%)",
+            }}
+          >
+            <Image
+              src="/ultrashine_transparent.png"
+              alt=""
+              width={1200}
+              height={750}
+              className="w-full object-contain object-right-bottom"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+      </motion.div>
 
       {/* Bottom gradient fade */}
       <div className="absolute bottom-0 left-0 z-10 h-32 w-full bg-gradient-to-t from-charcoal-900 to-transparent" />

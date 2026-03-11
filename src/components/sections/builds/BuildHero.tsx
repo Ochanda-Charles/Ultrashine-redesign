@@ -52,7 +52,7 @@ export function BuildHero() {
       {/* Background image with parallax */}
       <div className="hero-image absolute inset-0 -top-[10%] -bottom-[10%]">
         <Image
-          src="/b81.jpg"
+          src="/ultrashine_transparent.png"
           alt="Audi A5 B8.5 — Ultrashine Signature Build"
           fill
           priority

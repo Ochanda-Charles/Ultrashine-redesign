@@ -20,7 +20,7 @@ export function AboutHero() {
       >
         <div
           className="h-full w-full bg-cover bg-center"
-          style={{ backgroundImage: "url('/a3.jpg')" }}
+          style={{ backgroundImage: "url('/ultrashine_transparent.png')" }}
         />
       </motion.div>
 
