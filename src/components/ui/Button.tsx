@@ -9,9 +9,9 @@ interface ButtonStyleOptions {
 
 const variantClasses: Record<string, string> = {
   primary:
-    "bg-gold-500 text-charcoal-900 hover:bg-gold-400 active:bg-gold-600 font-semibold shadow-lg shadow-gold-500/20 hover:shadow-gold-400/30",
+    "bg-brand-400 text-white hover:bg-brand-300 active:bg-brand-600 font-semibold shadow-lg shadow-brand-500/20 hover:shadow-brand-400/30",
   outline:
-    "border border-gold-500/50 text-gold-400 hover:bg-gold-500/10 hover:border-gold-400",
+    "border border-brand-500/50 text-brand-400 hover:bg-brand-500/10 hover:border-brand-400",
   ghost: "text-white/80 hover:text-white hover:bg-white/5",
   whatsapp:
     "bg-whatsapp text-white hover:bg-whatsapp-dark active:bg-emerald-dark font-semibold shadow-lg shadow-whatsapp/20",

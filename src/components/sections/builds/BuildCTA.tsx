@@ -10,12 +10,12 @@ import {
   smoothTransition,
   viewportOnce,
 } from "@/lib/animations";
-import { contactInfo } from "@/data/site-data";
+import { WHATSAPP_URL, PHONE, INSTAGRAM_URL } from "@/lib/constants";
 
 export function BuildCTA() {
   return (
-    <section className="py-24 lg:py-32">
-      <div className="mx-auto max-w-4xl px-6 text-center">
+    <section className="py-16 sm:py-20 lg:py-28">
+      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
         {/* Decorative line */}
         <motion.div
           variants={fadeInUp}
@@ -23,7 +23,7 @@ export function BuildCTA() {
           whileInView="visible"
           viewport={viewportOnce}
           transition={smoothTransition}
-          className="mx-auto mb-8 h-px w-16 bg-gradient-to-r from-transparent via-gold-400 to-transparent"
+          className="mx-auto mb-8 h-px w-16 bg-gradient-to-r from-transparent via-brand-400 to-transparent"
         />
 
         <motion.span
@@ -32,7 +32,7 @@ export function BuildCTA() {
           whileInView="visible"
           viewport={viewportOnce}
           transition={smoothTransition}
-          className="mb-4 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400"
+          className="mb-4 inline-block text-sm font-semibold uppercase tracking-widest text-brand-400"
         >
           Your Build Starts Here
         </motion.span>
@@ -46,7 +46,7 @@ export function BuildCTA() {
           className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl"
         >
           Ready to Start{" "}
-          <span className="text-gold-400">Your Build</span>?
+          <span className="text-brand-400">Your Build</span>?
         </motion.h2>
 
         <motion.p
@@ -73,7 +73,7 @@ export function BuildCTA() {
           <motion.a
             variants={staggerItem}
             transition={smoothTransition}
-            href={contactInfo.socials.find((s) => s.platform === "WhatsApp")?.url}
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonStyles({ variant: "whatsapp", size: "lg" })}
@@ -85,7 +85,7 @@ export function BuildCTA() {
           <motion.a
             variants={staggerItem}
             transition={smoothTransition}
-            href={`tel:${contactInfo.phone.replace(/\s/g, "")}`}
+            href={`tel:${PHONE.replace(/\s/g, "")}`}
             className={buttonStyles({ variant: "outline", size: "lg" })}
           >
             <Phone className="h-5 w-5" />
@@ -95,7 +95,7 @@ export function BuildCTA() {
           <motion.a
             variants={staggerItem}
             transition={smoothTransition}
-            href={contactInfo.socials.find((s) => s.platform === "Instagram")?.url}
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonStyles({ variant: "ghost", size: "lg" })}

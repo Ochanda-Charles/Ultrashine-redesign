@@ -2,18 +2,30 @@
 
 import { motion } from "framer-motion";
 import { MessageCircle, Phone } from "lucide-react";
-import { contactInfo } from "@/data/site-data";
 import { buttonStyles } from "@/components/ui/Button";
 import { fadeInUp, smoothTransition, viewportOnce } from "@/lib/animations";
+import { WHATSAPP_NUMBER, PHONE } from "@/lib/constants";
 
-export function CTABannerSection() {
-  const whatsapp = contactInfo.socials.find((s) => s.platform === "WhatsApp");
+interface CTABannerProps {
+  heading?: string;
+  description?: string;
+  whatsappNumber?: string;
+  phone?: string;
+}
+
+export function CTABannerSection({ heading, description, whatsappNumber, phone }: CTABannerProps) {
+  const ctaHeading = heading || "Ready to Transform Your Vehicle?";
+  const ctaDescription =
+    description ||
+    "Get in touch today for a free consultation. We'll create a custom detailing plan tailored to your vehicle's needs.";
+  const waUrl = `https://wa.me/${whatsappNumber || WHATSAPP_NUMBER}`;
+  const phoneNumber = phone || PHONE;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-900 py-24 lg:py-32">
+    <section className="relative overflow-hidden bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-900 py-20 sm:py-24 lg:py-32">
       {/* Decorative gradient orbs */}
-      <div className="pointer-events-none absolute -left-40 -top-40 h-80 w-80 rounded-full bg-gold-500/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-gold-500/5 blur-3xl" />
+      <div className="pointer-events-none absolute -left-40 -top-40 h-80 w-80 rounded-full bg-brand-500/5 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-brand-500/5 blur-3xl" />
 
       <motion.div
         variants={fadeInUp}
@@ -21,20 +33,18 @@ export function CTABannerSection() {
         whileInView="visible"
         viewport={viewportOnce}
         transition={smoothTransition}
-        className="relative z-10 mx-auto max-w-3xl px-6 text-center"
+        className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6"
       >
-        <h2 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-          Ready to Transform{" "}
-          <span className="text-gold-400">Your Vehicle?</span>
+        <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl lg:text-5xl">
+          {ctaHeading}
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-charcoal-300">
-          Get in touch today for a free consultation. We&apos;ll create a custom
-          detailing plan tailored to your vehicle&apos;s needs.
+          {ctaDescription}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
-            href={whatsapp?.url}
+            href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonStyles({ variant: "whatsapp", size: "lg" })}
@@ -43,11 +53,11 @@ export function CTABannerSection() {
             WhatsApp Us
           </a>
           <a
-            href={`tel:${contactInfo.phone.replace(/\s/g, "")}`}
+            href={`tel:${phoneNumber.replace(/\s/g, "")}`}
             className={buttonStyles({ variant: "outline", size: "lg" })}
           >
             <Phone className="h-5 w-5" />
-            {contactInfo.phone}
+            {phoneNumber}
           </a>
         </div>
       </motion.div>

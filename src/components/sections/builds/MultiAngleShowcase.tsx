@@ -16,14 +16,18 @@ interface Angle {
   caption: string;
 }
 
-const angles: Angle[] = [
+interface MultiAngleShowcaseProps {
+  angles?: Angle[];
+}
+
+const defaultAngles: Angle[] = [
   {
-    src: "/ultrashine_transparent.png",
+    src: "/images/builds/m4-after.jpg",
     label: "Front Profile",
     caption: "Aggressive stance with carbon fiber splitter and signature lighting",
   },
   {
-    src: "/ultrashine_transparent2.png",
+    src: "/images/builds/m4-before.jpg",
     label: "Side Profile",
     caption: "Clean lines accentuated by the lowered suspension and forged wheels",
   },
@@ -52,24 +56,54 @@ function useIsMobile() {
   return isMobile;
 }
 
+/* ── Corner Frame Decoration ───────────────────────────────────────────── */
+
+function CornerFrames() {
+  const size = "h-8 w-8 sm:h-12 sm:w-12";
+  return (
+    <>
+      {/* Top-left */}
+      <div className={`absolute left-4 top-4 z-20 ${size} sm:left-8 sm:top-8`}>
+        <div className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-brand-400/60 to-transparent" />
+        <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-brand-400/60 to-transparent" />
+      </div>
+      {/* Top-right */}
+      <div className={`absolute right-4 top-4 z-20 ${size} sm:right-8 sm:top-8`}>
+        <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-brand-400/60 to-transparent" />
+        <div className="absolute right-0 top-0 h-px w-full bg-gradient-to-l from-brand-400/60 to-transparent" />
+      </div>
+      {/* Bottom-left */}
+      <div className={`absolute bottom-4 left-4 z-20 ${size} sm:bottom-8 sm:left-8`}>
+        <div className="absolute bottom-0 left-0 h-full w-px bg-gradient-to-t from-brand-400/60 to-transparent" />
+        <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-brand-400/60 to-transparent" />
+      </div>
+      {/* Bottom-right */}
+      <div className={`absolute bottom-4 right-4 z-20 ${size} sm:bottom-8 sm:right-8`}>
+        <div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-brand-400/60 to-transparent" />
+        <div className="absolute bottom-0 right-0 h-px w-full bg-gradient-to-l from-brand-400/60 to-transparent" />
+      </div>
+    </>
+  );
+}
+
 /* ── Mobile Carousel ────────────────────────────────────────────────────── */
 
-function MobileCarousel() {
+function MobileCarousel({ angles }: { angles: Angle[] }) {
   const [current, setCurrent] = useState(0);
 
   return (
-    <section className="py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-12 text-center">
-          <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
+    <section className="py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mb-8 text-center sm:mb-10">
+          <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-widest text-brand-400 sm:text-sm">
             360° Showcase
           </span>
-          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
-            Every <span className="text-gold-400">Angle</span>
+          <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
+            Every <span className="text-brand-400">Angle</span>
           </h2>
         </div>
 
-        {/* Image */}
+        {/* Image with overlays */}
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -88,29 +122,44 @@ function MobileCarousel() {
               />
             </motion.div>
           </AnimatePresence>
+
+          {/* Gradient overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/60 via-transparent to-charcoal-900/20" />
           <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+
+          {/* Corner frames */}
+          <CornerFrames />
+
+          {/* Counter badge overlay */}
+          <div className="absolute right-3 top-3 z-20 rounded-lg border border-white/10 bg-charcoal-900/70 px-3 py-1.5 backdrop-blur-sm sm:right-4 sm:top-4">
+            <span className="font-mono text-xs font-semibold text-brand-400">
+              {String(current + 1).padStart(2, "0")} / {String(angles.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Label badge overlay */}
+          <div className="absolute bottom-3 left-3 z-20 rounded-lg border border-white/10 bg-charcoal-900/70 px-3 py-1.5 backdrop-blur-sm sm:bottom-4 sm:left-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-white sm:text-sm">
+              {angles[current].label}
+            </span>
+          </div>
         </div>
 
         {/* Caption */}
-        <div className="mt-6 text-center">
-          <p className="font-mono text-sm text-gold-400">
-            {angles[current].label}
-          </p>
-          <p className="mt-1 text-charcoal-300">
-            {angles[current].caption}
-          </p>
-        </div>
+        <p className="mt-4 text-center text-sm text-charcoal-300 sm:mt-5 sm:text-base">
+          {angles[current].caption}
+        </p>
 
         {/* Nav arrows + dots */}
-        <div className="mt-6 flex items-center justify-center gap-6">
+        <div className="mt-5 flex items-center justify-center gap-4 sm:gap-6">
           <button
             onClick={() =>
               setCurrent((p) => (p === 0 ? angles.length - 1 : p - 1))
             }
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white transition-colors hover:border-gold-500/40 hover:text-gold-400"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white transition-colors hover:border-brand-500/40 hover:text-brand-400 sm:h-10 sm:w-10"
             aria-label="Previous angle"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
           <div className="flex gap-2">
@@ -120,7 +169,7 @@ function MobileCarousel() {
                 onClick={() => setCurrent(i)}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   i === current
-                    ? "w-6 bg-gold-400"
+                    ? "w-6 bg-brand-400"
                     : "w-2 bg-charcoal-500 hover:bg-charcoal-400"
                 }`}
                 aria-label={`View angle ${i + 1}`}
@@ -132,10 +181,10 @@ function MobileCarousel() {
             onClick={() =>
               setCurrent((p) => (p === angles.length - 1 ? 0 : p + 1))
             }
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white transition-colors hover:border-gold-500/40 hover:text-gold-400"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white transition-colors hover:border-brand-500/40 hover:text-brand-400 sm:h-10 sm:w-10"
             aria-label="Next angle"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         </div>
       </div>
@@ -145,7 +194,7 @@ function MobileCarousel() {
 
 /* ── Desktop Scroll-Driven Showcase ─────────────────────────────────────── */
 
-function DesktopShowcase() {
+function DesktopShowcase({ angles }: { angles: Angle[] }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -154,88 +203,56 @@ function DesktopShowcase() {
       const section = sectionRef.current;
       if (!section) return;
 
-      // Main pin trigger — pin the entire section while scrolling through 4 viewport heights
+      const totalScroll = window.innerHeight * (angles.length - 1);
+
+      // Build a single timeline that controls all image + caption transitions
+      const tl = gsap.timeline();
+
+      angles.forEach((_, i) => {
+        if (i > 0) {
+          // Crossfade: fade out previous image, fade in current
+          tl.to(
+            section.querySelector(`.angle-image-${i - 1}`),
+            { opacity: 0, duration: 0.5, ease: "none" },
+            i - 0.5
+          );
+          tl.fromTo(
+            section.querySelector(`.angle-image-${i}`),
+            { opacity: 0 },
+            { opacity: 1, duration: 0.5, ease: "none" },
+            i - 0.5
+          );
+
+          // Fade out previous caption, fade in current
+          tl.to(
+            section.querySelector(`.angle-caption-${i - 1}`),
+            { opacity: 0, y: -20, duration: 0.4, ease: "power2.in" },
+            i - 0.5
+          );
+          tl.fromTo(
+            section.querySelector(`.angle-caption-${i}`),
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+            i - 0.2
+          );
+        }
+      });
+
+      // Pin the section and scrub the timeline
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: `+=${window.innerHeight * (angles.length - 1)}`,
+        end: `+=${totalScroll}`,
         pin: true,
-        scrub: true,
+        scrub: 0.5,
+        animation: tl,
         onUpdate: (self) => {
-          const progress = self.progress;
           const index = Math.min(
-            Math.floor(progress * angles.length),
+            Math.floor(self.progress * angles.length),
             angles.length - 1
           );
           setActiveIndex(index);
         },
-      });
-
-      // Animate images opacity based on scroll
-      angles.forEach((_, i) => {
-        const img = section.querySelector(`.angle-image-${i}`);
-        if (!img) return;
-
-        const startProgress = i / angles.length;
-        const endProgress = (i + 1) / angles.length;
-
-        // Fade in
-        if (i > 0) {
-          gsap.fromTo(
-            img,
-            { opacity: 0 },
-            {
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: `top+=${window.innerHeight * (i - 0.3)} top`,
-                end: `top+=${window.innerHeight * i} top`,
-                scrub: true,
-              },
-            }
-          );
-        }
-      });
-
-      // Animate captions
-      angles.forEach((_, i) => {
-        const caption = section.querySelector(`.angle-caption-${i}`);
-        if (!caption) return;
-
-        gsap.fromTo(
-          caption,
-          { opacity: 0, y: 30 },
-          {
-            opacity: 1,
-            y: 0,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: section,
-              start: `top+=${window.innerHeight * i * 0.9} top`,
-              end: `top+=${window.innerHeight * (i * 0.9 + 0.3)} top`,
-              scrub: true,
-            },
-          }
-        );
-
-        // Fade out caption before next
-        if (i < angles.length - 1) {
-          gsap.fromTo(
-            caption,
-            { opacity: 1 },
-            {
-              opacity: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: `top+=${window.innerHeight * (i + 0.6)} top`,
-                end: `top+=${window.innerHeight * (i + 0.8)} top`,
-                scrub: true,
-              },
-            }
-          );
-        }
       });
     },
     { scope: sectionRef }
@@ -266,35 +283,52 @@ function DesktopShowcase() {
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-charcoal-900 via-charcoal-900/20 to-charcoal-900/40" />
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-charcoal-900/60 via-transparent to-transparent" />
 
+      {/* Corner frame decoration */}
+      <CornerFrames />
+
+      {/* Subtle scan-line overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 z-10 opacity-[0.03]"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0.05) 4px)",
+        }}
+      />
+
       {/* Header */}
-      <div className="absolute left-0 right-0 top-0 z-20 px-6 pt-12">
+      <div className="absolute left-0 right-0 top-0 z-20 px-6 pt-12 lg:px-10">
         <div className="mx-auto max-w-7xl">
-          <span className="mb-2 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
+          <span className="mb-2 inline-block text-sm font-semibold uppercase tracking-widest text-brand-400">
             360° Showcase
           </span>
           <h2 className="font-display text-3xl font-bold text-white lg:text-5xl">
-            Every <span className="text-gold-400">Angle</span>
+            Every <span className="text-brand-400">Angle</span>
           </h2>
         </div>
       </div>
 
-      {/* Captions — positioned bottom-left */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 px-6 pb-16">
-        <div className="mx-auto max-w-7xl">
+      {/* Active counter badge — top right */}
+      <div className="absolute right-6 top-12 z-20 rounded-xl border border-white/10 bg-charcoal-900/60 px-4 py-2.5 backdrop-blur-sm lg:right-10">
+        <span className="font-mono text-sm font-semibold text-brand-400 lg:text-base">
+          {String(activeIndex + 1).padStart(2, "0")} /{" "}
+          {String(angles.length).padStart(2, "0")}
+        </span>
+      </div>
+
+      {/* Caption — bottom left */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 px-6 pb-14 lg:px-10 lg:pb-16">
+        <div className="relative mx-auto max-w-7xl">
           {angles.map((angle, i) => (
             <div
               key={i}
-              className={`angle-caption-${i} absolute bottom-16 left-6 right-6`}
+              className={`angle-caption-${i} ${i === 0 ? "" : "absolute bottom-0 left-0 right-0"}`}
               style={{ opacity: i === 0 ? 1 : 0 }}
             >
-              <div className="max-w-lg">
-                <span className="font-mono text-sm text-gold-400">
-                  {String(i + 1).padStart(2, "0")} / {String(angles.length).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 text-2xl font-bold text-white lg:text-3xl">
+              <div className="max-w-md rounded-xl border border-white/10 bg-charcoal-900/50 p-5 backdrop-blur-sm lg:max-w-lg lg:p-6">
+                <h3 className="text-xl font-bold text-white lg:text-2xl">
                   {angle.label}
                 </h3>
-                <p className="mt-2 text-charcoal-200 lg:text-lg">
+                <p className="mt-2 text-sm text-charcoal-200 lg:text-base">
                   {angle.caption}
                 </p>
               </div>
@@ -310,7 +344,7 @@ function DesktopShowcase() {
             <span
               className={`hidden text-xs font-semibold uppercase tracking-wider transition-opacity duration-300 lg:block ${
                 i === activeIndex
-                  ? "text-gold-400 opacity-100"
+                  ? "text-brand-400 opacity-100"
                   : "text-charcoal-400 opacity-0 group-hover:opacity-100"
               }`}
             >
@@ -319,12 +353,24 @@ function DesktopShowcase() {
             <div
               className={`h-3 rounded-full transition-all duration-500 ${
                 i === activeIndex
-                  ? "w-8 bg-gold-400"
+                  ? "w-8 bg-brand-400"
                   : "w-3 bg-white/30"
               }`}
             />
           </div>
         ))}
+      </div>
+
+      {/* Scroll indicator — bottom center */}
+      <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
+        <motion.div
+          animate={{ y: [0, 6, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-charcoal-400">
+            Scroll to explore
+          </span>
+        </motion.div>
       </div>
     </section>
   );
@@ -332,8 +378,9 @@ function DesktopShowcase() {
 
 /* ── Export ──────────────────────────────────────────────────────────────── */
 
-export function MultiAngleShowcase() {
+export function MultiAngleShowcase({ angles: cmsAngles }: MultiAngleShowcaseProps) {
   const isMobile = useIsMobile();
+  const angles = cmsAngles && cmsAngles.length > 0 ? cmsAngles : defaultAngles;
 
-  return isMobile ? <MobileCarousel /> : <DesktopShowcase />;
+  return isMobile ? <MobileCarousel angles={angles} /> : <DesktopShowcase angles={angles} />;
 }

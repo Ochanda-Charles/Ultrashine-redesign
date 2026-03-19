@@ -2,11 +2,17 @@
 
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
-import { contactInfo } from "@/data/site-data";
+import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from "@/lib/constants";
 
-export function FloatingWhatsApp() {
-  const whatsapp = contactInfo.socials.find((s) => s.platform === "WhatsApp");
-  const href = `${whatsapp?.url}?text=${encodeURIComponent(contactInfo.whatsappMessage)}`;
+interface FloatingWhatsAppProps {
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+}
+
+export function FloatingWhatsApp({ whatsappNumber, whatsappMessage }: FloatingWhatsAppProps) {
+  const number = whatsappNumber || WHATSAPP_NUMBER;
+  const message = whatsappMessage || WHATSAPP_MESSAGE;
+  const href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   return (
     <motion.a

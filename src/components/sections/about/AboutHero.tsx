@@ -3,7 +3,14 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
-export function AboutHero() {
+interface AboutHeroProps {
+  label?: string;
+  title?: string;
+  description?: string;
+  imageUrl?: string;
+}
+
+export function AboutHero({ label, title, description, imageUrl }: AboutHeroProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -11,16 +18,22 @@ export function AboutHero() {
   });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
 
+  const heroLabel = label || "Our Story";
+  const heroTitle = title || "About Ultra Shine Auto";
+  const heroDescription =
+    description ||
+    "East Africa's premier auto detailing studio, transforming vehicles to showroom perfection since 2018.";
+
   return (
-    <section ref={ref} className="relative flex min-h-[70vh] items-center overflow-hidden">
+    <section ref={ref} className="relative flex min-h-[40vh] items-center overflow-hidden sm:min-h-[50vh] md:min-h-[60vh] lg:min-h-[70vh]">
       {/* Parallax background */}
       <motion.div
         style={{ y }}
         className="absolute inset-0 -z-10"
       >
         <div
-          className="h-full w-full bg-cover bg-center"
-          style={{ backgroundImage: "url('/ultrashine_transparent.png')" }}
+          className="h-full w-full bg-cover bg-top"
+          style={{ backgroundImage: `url('${imageUrl || "/images/about-hero.jpg"}')` }}
         />
       </motion.div>
 
@@ -37,31 +50,30 @@ export function AboutHero() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6 py-32 text-center">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:py-32">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="mb-4 text-sm font-semibold uppercase tracking-widest text-gold-400"
+          className="mb-4 text-sm font-semibold uppercase tracking-widest text-brand-400"
         >
-          Our Story
+          {heroLabel}
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display text-4xl font-bold text-white sm:text-5xl lg:text-6xl"
+          className="font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl lg:text-6xl"
         >
-          About <span className="text-gold-400">Ultra Shine Auto</span>
+          {heroTitle}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.7 }}
-          className="mx-auto mt-6 max-w-2xl text-lg text-charcoal-200"
+          className="mx-auto mt-4 max-w-2xl text-base text-charcoal-200 sm:mt-6 sm:text-lg"
         >
-          East Africa&apos;s premier auto detailing studio, transforming vehicles
-          to showroom perfection since 2018.
+          {heroDescription}
         </motion.p>
       </div>
 

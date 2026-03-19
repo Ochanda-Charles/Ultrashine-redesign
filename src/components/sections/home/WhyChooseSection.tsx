@@ -4,13 +4,24 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Shield, Award, Clock, Gem } from "lucide-react";
+import { Shield, Award, Clock, Gem, Sparkles, Star, Heart, Zap, CheckCircle, type LucideIcon } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const features = [
+const iconMap: Record<string, LucideIcon> = {
+  Shield, Award, Clock, Gem, Sparkles, Star, Heart, Zap, CheckCircle,
+};
+
+interface WhyChooseSectionProps {
+  features?: Array<{ title: string; description: string; icon?: string }>;
+  sectionLabel?: string;
+  sectionTitle?: string;
+  sectionSubtitle?: string;
+}
+
+const defaultFeatures = [
   {
     icon: Shield,
     title: "Certified Professionals",
@@ -37,7 +48,14 @@ const features = [
   },
 ];
 
-export function WhyChooseSection() {
+export function WhyChooseSection({ features: cmsFeatures, sectionLabel, sectionTitle, sectionSubtitle }: WhyChooseSectionProps) {
+  const features = cmsFeatures
+    ? cmsFeatures.map((f) => ({
+        icon: (f.icon && iconMap[f.icon]) || Shield,
+        title: f.title,
+        description: f.description,
+      }))
+    : defaultFeatures;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -66,18 +84,18 @@ export function WhyChooseSection() {
   );
 
   return (
-    <section className="bg-cream-50/[0.03] py-24 lg:py-32">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="bg-cream-50/[0.03] py-20 sm:py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading
-          label="Why Ultrashine"
-          title="Detailing, Elevated"
-          subtitle="We combine cutting-edge technology with obsessive attention to detail to deliver results that exceed expectations."
+          label={sectionLabel || "Why Ultrashine"}
+          title={sectionTitle || "Detailing, Elevated"}
+          subtitle={sectionSubtitle || "We combine cutting-edge technology with obsessive attention to detail to deliver results that exceed expectations."}
         />
 
         <div ref={containerRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature) => (
             <Card key={feature.title} className="feature-card opacity-0">
-              <feature.icon className="mb-4 h-8 w-8 text-gold-400" strokeWidth={1.5} />
+              <feature.icon className="mb-4 h-8 w-8 text-brand-400" strokeWidth={1.5} />
               <h3 className="mb-2 font-display text-lg font-bold text-white">
                 {feature.title}
               </h3>

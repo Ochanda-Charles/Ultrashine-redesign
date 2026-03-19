@@ -104,6 +104,29 @@ export const gsapParallax = {
   ease: "none",
 } as const;
 
+// ─── Carousel / Crossfade Variants ──────────────────────────────────────────
+
+export const crossfadeVariants: Variants = {
+  hidden: { opacity: 0, scale: 1.03 },
+  visible: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.97 },
+};
+
+export const slideVariants: Variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 300 : -300,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction < 0 ? 300 : -300,
+    opacity: 0,
+  }),
+};
+
 // ─── Viewport / Intersection Presets ────────────────────────────────────────
 
 export const viewportOnce = {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {
-  Playfair_Display,
-  Plus_Jakarta_Sans,
+  Manrope,
+  Inter,
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
@@ -9,15 +9,19 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import { sanityFetch } from "@/sanity/lib/fetch";
+import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
+import { urlFor } from "@/sanity/lib/image";
+import type { SanitySiteSettings } from "@/sanity/lib/types";
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair-display",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
@@ -49,20 +53,41 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteSettings = await sanityFetch<SanitySiteSettings>({
+    query: SITE_SETTINGS_QUERY,
+    tags: ["siteSettings"],
+  });
+
+  const logoUrl = siteSettings?.logo
+    ? urlFor(siteSettings.logo).height(48).url()
+    : undefined;
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${playfairDisplay.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`${manrope.variable} ${inter.variable} ${jetbrainsMono.variable} grain-overlay antialiased`}
+        suppressHydrationWarning
       >
-        <Navbar />
+        <Navbar logoUrl={logoUrl} />
         <PageTransition>{children}</PageTransition>
-        <Footer />
-        <FloatingWhatsApp />
+        <Footer
+          phone={siteSettings?.phone}
+          email={siteSettings?.email}
+          address={siteSettings?.address}
+          whatsappNumber={siteSettings?.whatsappNumber}
+          businessHours={siteSettings?.businessHours}
+          socialLinks={siteSettings?.socialLinks}
+          siteDescription={siteSettings?.siteDescription}
+        />
+        <FloatingWhatsApp
+          whatsappNumber={siteSettings?.whatsappNumber}
+          whatsappMessage={siteSettings?.whatsappMessage}
+        />
       </body>
     </html>
   );

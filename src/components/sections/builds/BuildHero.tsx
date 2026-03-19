@@ -18,15 +18,25 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const stats = [
+interface BuildHeroProps {
+  title?: string;
+  subtitle?: string;
+  tag?: string;
+  imageUrl?: string;
+  stats?: Array<{ value: string; unit: string; label: string }>;
+}
+
+const defaultStats = [
   { value: "550", unit: "BHP", label: "Peak Power" },
   { value: "750", unit: "NM", label: "Peak Torque" },
   { value: "4.0", unit: "s", label: "0–100 km/h" },
   { value: "7.9", unit: "s", label: "100–200 km/h" },
 ];
 
-export function BuildHero() {
+export function BuildHero({ title, subtitle, tag, imageUrl, stats }: BuildHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const displayStats = stats && stats.length > 0 ? stats : defaultStats;
+  const displayTitle = title || "B8.5A5";
 
   useGSAP(
     () => {
@@ -47,13 +57,13 @@ export function BuildHero() {
   return (
     <section
       ref={containerRef}
-      className="relative h-screen min-h-[700px] overflow-hidden"
+      className="relative h-auto min-h-[60vh] overflow-hidden sm:h-[70vh] sm:min-h-[500px]"
     >
       {/* Background image with parallax */}
       <div className="hero-image absolute inset-0 -top-[10%] -bottom-[10%]">
         <Image
-          src="/ultrashine_transparent.png"
-          alt="Audi A5 B8.5 — Ultrashine Signature Build"
+          src={imageUrl || "/images/build-hero.jpg"}
+          alt={`${displayTitle} — Ultrashine Signature Build`}
           fill
           priority
           className="object-cover"
@@ -65,19 +75,19 @@ export function BuildHero() {
       <div className="absolute inset-0 bg-gradient-to-r from-charcoal-900/70 via-transparent to-transparent" />
 
       {/* Content */}
-      <div className="relative z-10 flex h-full flex-col justify-end pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-7xl px-6">
+      <div className="relative z-10 flex h-full flex-col justify-end pb-8 pt-24 sm:pb-12 sm:pt-0 lg:pb-20">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           {/* Signature label */}
           <motion.div
             variants={fadeIn}
             initial="hidden"
             animate="visible"
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="mb-6"
+            className="mb-4 sm:mb-6"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-400 backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
-              Ultra Shine Signature Build
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-400 backdrop-blur-sm sm:px-4 sm:py-1.5 sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
+              {tag || "Ultra Shine Build"}
             </span>
           </motion.div>
 
@@ -87,43 +97,45 @@ export function BuildHero() {
             initial="hidden"
             animate="visible"
             transition={slowTransition}
-            className="font-display text-6xl font-bold text-white sm:text-7xl lg:text-8xl xl:text-9xl"
+            className="font-display text-4xl font-bold text-white sm:text-6xl lg:text-8xl xl:text-9xl"
           >
-            B8.5<span className="text-gold-400">A5</span>
+            {displayTitle}
           </motion.h1>
 
           {/* Subtitle */}
-          <motion.p
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-            transition={{ ...smoothTransition, delay: 0.3 }}
-            className="mt-3 text-lg text-charcoal-200 sm:text-xl lg:text-2xl"
-          >
-            Audi A5 Performance Sculpture
-          </motion.p>
+          {(subtitle || !title) && (
+            <motion.p
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ ...smoothTransition, delay: 0.3 }}
+              className="mt-2 text-base text-charcoal-200 sm:mt-3 sm:text-xl lg:text-2xl"
+            >
+              {subtitle || "Audi A5 Performance Sculpture"}
+            </motion.p>
+          )}
 
           {/* Stat badges */}
           <motion.div
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            className="mt-10 flex flex-wrap gap-3 sm:gap-4"
+            className="mt-6 flex flex-wrap gap-2 sm:mt-10 sm:gap-3 lg:gap-4"
           >
-            {stats.map((stat) => (
+            {displayStats.map((stat) => (
               <motion.div
                 key={stat.label}
                 variants={staggerItem}
                 transition={smoothTransition}
-                className="group flex flex-col items-center rounded-2xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-md transition-colors duration-300 hover:border-gold-500/30 hover:bg-gold-500/5 sm:px-6"
+                className="group flex flex-col items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-md transition-colors duration-300 hover:border-brand-500/30 hover:bg-brand-500/5 sm:rounded-2xl sm:px-5 sm:py-4 lg:px-6"
               >
-                <span className="font-mono text-2xl font-bold text-white sm:text-3xl">
+                <span className="font-mono text-lg font-bold text-white sm:text-2xl lg:text-3xl">
                   {stat.value}
-                  <span className="text-sm font-semibold text-gold-400 sm:text-base">
+                  <span className="text-[10px] font-semibold text-brand-400 sm:text-sm lg:text-base">
                     {stat.unit}
                   </span>
                 </span>
-                <span className="mt-1 text-xs text-charcoal-300">
+                <span className="mt-0.5 text-[10px] text-charcoal-300 sm:mt-1 sm:text-xs">
                   {stat.label}
                 </span>
               </motion.div>
@@ -147,7 +159,7 @@ export function BuildHero() {
           <span className="text-xs uppercase tracking-widest text-charcoal-300">
             Scroll
           </span>
-          <ChevronDown className="h-5 w-5 text-gold-400" />
+          <ChevronDown className="h-5 w-5 text-brand-400" />
         </motion.div>
       </motion.div>
     </section>

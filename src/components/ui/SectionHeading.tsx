@@ -25,14 +25,14 @@ export function SectionHeading({
       whileInView="visible"
       viewport={viewportOnce}
       transition={smoothTransition}
-      className={`mb-12 ${centered ? "text-center" : "text-left"}`}
+      className={`mb-8 sm:mb-12 ${centered ? "text-center" : "text-left"}`}
     >
       {label && (
-        <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
+        <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-brand-400">
           {label}
         </span>
       )}
-      <h2 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+      <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl lg:text-5xl">
         {title}
       </h2>
       {subtitle && (

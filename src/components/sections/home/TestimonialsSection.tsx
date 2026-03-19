@@ -3,15 +3,21 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star } from "lucide-react";
-import { testimonials } from "@/data/site-data";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { SanityTestimonial } from "@/sanity/lib/types";
 
-export function TestimonialsSection() {
+interface Props {
+  testimonials: SanityTestimonial[]
+  sectionLabel?: string
+  sectionTitle?: string
+}
+
+export function TestimonialsSection({ testimonials, sectionLabel, sectionTitle }: Props) {
   const [current, setCurrent] = useState(0);
 
   const next = useCallback(() => {
     setCurrent((prev) => (prev + 1) % testimonials.length);
-  }, []);
+  }, [testimonials.length]);
 
   // Auto-advance every 6 seconds
   useEffect(() => {
@@ -19,19 +25,21 @@ export function TestimonialsSection() {
     return () => clearInterval(interval);
   }, [next]);
 
+  if (testimonials.length === 0) return null;
+
   const testimonial = testimonials[current];
 
   return (
-    <section className="bg-charcoal-900 py-24 lg:py-32">
-      <div className="mx-auto max-w-4xl px-6 text-center">
+    <section className="bg-charcoal-900 py-20 sm:py-24 lg:py-32">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">
         <SectionHeading
-          label="Testimonials"
-          title="What Our Clients Say"
+          label={sectionLabel || "Testimonials"}
+          title={sectionTitle || "What Our Clients Say"}
         />
 
-        <div className="relative mt-8 min-h-[260px]">
+        <div className="relative mt-6 min-h-[220px] sm:mt-8 sm:min-h-[260px]">
           {/* Large quotation mark */}
-          <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 font-display text-[10rem] leading-none text-gold-400/10">
+          <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 font-display text-[6rem] leading-none text-brand-400/10 sm:text-[10rem]">
             &ldquo;
           </span>
 
@@ -44,23 +52,22 @@ export function TestimonialsSection() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10"
             >
-              {/* Stars */}
+              {/* Stars — always 5 */}
               <div className="mb-6 flex justify-center gap-1">
-                {Array.from({ length: testimonial.rating }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-gold-400 text-gold-400"
-                  />
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-brand-400 text-brand-400" />
                 ))}
               </div>
 
-              <blockquote className="mx-auto max-w-2xl font-display text-xl leading-relaxed text-white sm:text-2xl">
+              <blockquote className="mx-auto max-w-2xl font-display text-lg leading-relaxed text-white sm:text-xl md:text-2xl">
                 &ldquo;{testimonial.quote}&rdquo;
               </blockquote>
 
               <div className="mt-6">
-                <p className="font-semibold text-white">{testimonial.author}</p>
-                <p className="text-sm text-charcoal-400">{testimonial.vehicle}</p>
+                <p className="font-semibold text-white">{testimonial.clientName}</p>
+                {testimonial.carModel && (
+                  <p className="text-sm text-charcoal-400">{testimonial.carModel}</p>
+                )}
               </div>
             </motion.div>
           </AnimatePresence>
@@ -75,7 +82,7 @@ export function TestimonialsSection() {
               aria-label={`Go to testimonial ${i + 1}`}
               className={`h-2 rounded-full transition-all duration-300 ${
                 i === current
-                  ? "w-8 bg-gold-400"
+                  ? "w-8 bg-brand-400"
                   : "w-2 bg-charcoal-600 hover:bg-charcoal-500"
               }`}
             />

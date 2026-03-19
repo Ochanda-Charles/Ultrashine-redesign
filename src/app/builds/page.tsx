@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { sanityFetch } from "@/sanity/lib/fetch";
+import { ALL_BUILDS_QUERY } from "@/sanity/lib/queries";
+import { urlFor } from "@/sanity/lib/image";
+import type { SanityBuild } from "@/sanity/lib/types";
+import { BuildsShowcase } from "@/components/sections/builds/BuildsShowcase";
 
 export const metadata: Metadata = {
   title: "Signature Builds | Performance Transformations by Ultra Shine Auto",
@@ -9,111 +14,158 @@ export const metadata: Metadata = {
     "Explore Ultra Shine Auto's signature performance builds and transformations. From full engine builds to complete detailing overhauls in Nairobi.",
 };
 
-const signatureBuild = {
-  slug: "/builds/b8",
-  title: "B8.5 A5",
-  subtitle: "Audi A5 Performance Sculpture",
-  image: "/b81.jpg",
-  stats: ["550 BHP", "750 NM", "4.0s 0–100", "7.9s 100–200"],
-  description:
-    "The definitive Ultrashine Signature Build — a 2.0 TFSI pushed to 550BHP with full exterior protection, show-car detailing, and carbon aero.",
-};
+interface GridCard {
+  id: string;
+  title: string;
+  subtitle?: string;
+  tag?: string;
+  slug: string;
+  imgSrc: string;
+  stats: string[];
+}
 
-export default function BuildsPage() {
+function formatStats(stats?: { bhp?: number; torque?: number; zeroToHundred?: number; hundredToTwoHundred?: number }): string[] {
+  if (!stats) return [];
+  const labels: string[] = [];
+  if (stats.bhp) labels.push(`${stats.bhp} BHP`);
+  if (stats.torque) labels.push(`${stats.torque} NM`);
+  if (stats.zeroToHundred) labels.push(`${stats.zeroToHundred}s 0\u2013100`);
+  if (stats.hundredToTwoHundred)
+    labels.push(`${stats.hundredToTwoHundred}s 100\u2013200`);
+  return labels;
+}
+
+export default async function BuildsPage() {
+  const sanityBuilds = await sanityFetch<SanityBuild[]>({
+    query: ALL_BUILDS_QUERY,
+    tags: ["build"],
+  });
+
+  const allBuilds = sanityBuilds ?? [];
+
+  // Build carousel slides from CMS only
+  const carouselBuilds = allBuilds.map((build) => ({
+    _id: build._id,
+    title: build.title,
+    slug: build.slug.current,
+    subtitle: build.subtitle,
+    nickname: build.nickname,
+    heroImageUrl: build.heroImage
+      ? urlFor(build.heroImage).width(1920).height(1080).url()
+      : "/images/build-hero.jpg",
+    tag: build.tag,
+    stats: build.stats,
+  }));
+
+  // Grid cards from CMS only
+  const gridCards: GridCard[] = allBuilds.map((build) => ({
+    id: build._id,
+    title: build.title,
+    subtitle: build.subtitle,
+    tag: build.tag,
+    slug: `/builds/${build.slug.current}`,
+    imgSrc: build.heroImage
+      ? urlFor(build.heroImage).width(900).height(600).url()
+      : "/images/build-hero.jpg",
+    stats: formatStats(build.stats),
+  }));
+
+  // Alternate wide/narrow pattern for the grid
+  const colSpans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
+
   return (
     <main>
-      {/* Hero */}
-      <section className="relative flex min-h-[70vh] items-end overflow-hidden pb-20 pt-32">
-        <div className="absolute inset-0">
-          <Image
-            src={signatureBuild.image}
-            alt={signatureBuild.title}
-            fill
-            priority
-            className="object-cover"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900 via-charcoal-900/60 to-charcoal-900/40" />
+      {/* Full-screen immersive carousel */}
+      <BuildsShowcase builds={carouselBuilds} />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6">
-          <span className="mb-4 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
-            Our Builds
-          </span>
-          <h1 className="font-display text-4xl font-bold text-white sm:text-5xl lg:text-6xl">
-            Built Different
-          </h1>
-          <p className="mt-3 max-w-xl text-lg text-charcoal-200">
-            Performance builds and complete transformations — engineered with
-            precision, finished with obsession.
-          </p>
-        </div>
-      </section>
+      {/* Portfolio grid */}
+      <section className="relative overflow-hidden py-24 lg:py-32">
+        {/* Ambient glow */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 0%, rgba(231,76,60,0.03) 0%, transparent 50%)",
+          }}
+        />
 
-      {/* Signature Build Card */}
-      <section className="py-24 lg:py-32">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-12 text-center">
-            <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
-              Signature Build
+        <div className="relative mx-auto max-w-7xl px-6">
+          <div className="mb-16 text-center">
+            <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-[0.3em] text-brand-400">
+              Portfolio
             </span>
-            <h2 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-              Featured <span className="text-gold-400">Project</span>
+            <h2 className="font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl lg:text-6xl">
+              All <span className="text-brand-400">Builds</span>
             </h2>
+            <p className="mx-auto mt-4 max-w-xl text-charcoal-300">
+              Each project is a collaboration between precision engineering and
+              obsessive attention to detail.
+            </p>
           </div>
 
-          <Link
-            href={signatureBuild.slug}
-            className="group block overflow-hidden rounded-2xl border border-charcoal-700 bg-charcoal-800 transition-colors duration-300 hover:border-gold-500/30"
-          >
-            <div className="grid gap-0 lg:grid-cols-2">
-              {/* Image */}
-              <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[400px]">
-                <Image
-                  src={signatureBuild.image}
-                  alt={signatureBuild.title}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-charcoal-800/40 lg:bg-gradient-to-r lg:from-transparent lg:to-charcoal-800" />
-              </div>
+          {/* Masonry-style alternating grid */}
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-12">
+            {gridCards.map((card, i) => {
+              const span = colSpans[i % colSpans.length];
 
-              {/* Content */}
-              <div className="flex flex-col justify-center p-8 lg:p-12">
-                <span className="mb-2 inline-flex w-fit items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
-                  Signature Build
-                </span>
+              return (
+                <Link
+                  key={card.id}
+                  href={card.slug}
+                  className={`group relative overflow-hidden rounded-2xl border border-charcoal-700/50 transition-all duration-700 hover:border-brand-500/30 ${span}`}
+                >
+                  <div className="relative aspect-[16/9] overflow-hidden">
+                    <Image
+                      src={card.imgSrc}
+                      alt={card.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 60vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900 via-charcoal-900/40 to-transparent" />
 
-                <h3 className="mt-4 font-display text-3xl font-bold text-white lg:text-4xl">
-                  {signatureBuild.title}
-                </h3>
-                <p className="mt-1 text-lg text-gold-400">
-                  {signatureBuild.subtitle}
-                </p>
-                <p className="mt-4 text-charcoal-300">
-                  {signatureBuild.description}
-                </p>
+                    {/* Hover glow */}
+                    <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-brand-400/10 blur-3xl opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
 
-                {/* Stats */}
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {signatureBuild.stats.map((stat) => (
-                    <span
-                      key={stat}
-                      className="rounded-lg border border-charcoal-600 bg-charcoal-700/50 px-3 py-1.5 font-mono text-sm text-white"
-                    >
-                      {stat}
-                    </span>
-                  ))}
-                </div>
-
-                {/* CTA */}
-                <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-gold-400 transition-colors group-hover:text-gold-300">
-                  View Full Build Story
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </div>
-          </Link>
+                    <div className="absolute bottom-0 left-0 w-full p-6 lg:p-8">
+                      <h3 className="font-display text-2xl font-bold text-white lg:text-3xl">
+                        {card.title}
+                      </h3>
+                      {card.subtitle && (
+                        <p className="mt-1 text-sm text-charcoal-200 line-clamp-1">
+                          {card.subtitle}
+                        </p>
+                      )}
+                      {card.stats.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {card.stats.map((stat) => (
+                            <span
+                              key={stat}
+                              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-white backdrop-blur-sm"
+                            >
+                              {stat}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-4 flex items-center gap-3">
+                        {card.tag && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-400 backdrop-blur-sm">
+                            <span className="h-1 w-1 rounded-full bg-brand-400" />
+                            {card.tag}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-2 text-sm font-semibold text-brand-400 opacity-0 transition-all duration-300 -translate-x-2 group-hover:translate-x-0 group-hover:opacity-100">
+                          View Build Story
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
     </main>

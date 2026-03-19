@@ -6,13 +6,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import Link from "next/link";
-import { builds } from "@/data/site-data";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { buttonStyles } from "@/components/ui/Button";
+import { urlFor } from "@/sanity/lib/image";
+import type { SanityBuild } from "@/sanity/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const featuredBuild = builds[3]; // BMW M4 — "The M4 Masterpiece"
 
 const performanceStats = [
   { label: "Services Performed", value: 4, suffix: "" },
@@ -21,7 +20,11 @@ const performanceStats = [
   { label: "Year Warranty", value: 10, suffix: "" },
 ];
 
-export function FeaturedBuildSection() {
+interface Props {
+  build: SanityBuild | null
+}
+
+export function FeaturedBuildSection({ build }: Props) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +32,6 @@ export function FeaturedBuildSection() {
     () => {
       if (!imageRef.current) return;
 
-      // Parallax on the image
       gsap.to(imageRef.current, {
         yPercent: -15,
         ease: "none",
@@ -41,7 +43,6 @@ export function FeaturedBuildSection() {
         },
       });
 
-      // Fade in the right content
       const rightContent = sectionRef.current?.querySelector(".build-content");
       if (rightContent) {
         gsap.fromTo(
@@ -64,8 +65,15 @@ export function FeaturedBuildSection() {
     { scope: sectionRef }
   );
 
+  const title = build?.title ?? "The M4 Masterpiece";
+  const subtitle = build?.subtitle ?? "2023 BMW M4 Competition";
+  const slug = build?.slug?.current ?? "b8";
+  const imageSrc = build?.heroImage
+    ? urlFor(build.heroImage).width(700).height(520).url()
+    : "/ultrashine_transparent.png";
+
   return (
-    <section ref={sectionRef} className="relative overflow-hidden bg-charcoal-900 py-24 lg:py-32">
+    <section ref={sectionRef} className="relative overflow-hidden bg-charcoal-900 py-20 sm:py-24 lg:py-32">
       {/* Watermark */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <span className="whitespace-nowrap font-display text-[10rem] font-bold uppercase leading-none text-white opacity-[0.02] lg:text-[16rem]">
@@ -73,38 +81,35 @@ export function FeaturedBuildSection() {
         </span>
       </div>
 
-      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:gap-12 sm:px-6 md:grid-cols-2">
         {/* Left: dramatic car image */}
         <div className="overflow-hidden rounded-2xl">
           <div ref={imageRef} className="will-change-transform">
             <Image
-              src={featuredBuild.afterImage}
-              alt={featuredBuild.vehicle}
+              src={imageSrc}
+              alt={title}
               width={700}
               height={500}
-              className="h-[400px] w-full object-cover lg:h-[520px]"
+              className="h-[300px] w-full object-cover sm:h-[400px] lg:h-[520px]"
             />
           </div>
         </div>
 
         {/* Right: stats and copy */}
         <div className="build-content opacity-0">
-          <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-gold-400">
+          <span className="mb-3 inline-block text-sm font-semibold uppercase tracking-widest text-brand-400">
             Featured Build
           </span>
-          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-            {featuredBuild.title}
+          <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl lg:text-5xl">
+            {title}
           </h2>
-          <p className="mt-2 text-lg text-charcoal-300">{featuredBuild.vehicle}</p>
-          <p className="mt-4 max-w-md leading-relaxed text-charcoal-400">
-            {featuredBuild.description}
-          </p>
+          <p className="mt-2 text-lg text-charcoal-300">{subtitle}</p>
 
           {/* Performance numbers */}
-          <div className="mt-8 grid grid-cols-2 gap-6">
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 sm:gap-6">
             {performanceStats.map((stat) => (
               <div key={stat.label}>
-                <span className="font-mono text-3xl font-bold text-gold-400">
+                <span className="font-mono text-2xl font-bold text-brand-400 sm:text-3xl">
                   <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                 </span>
                 <p className="mt-1 text-sm text-charcoal-400">{stat.label}</p>
@@ -114,7 +119,7 @@ export function FeaturedBuildSection() {
 
           <div className="mt-8">
             <Link
-              href="/builds/bmw-m4-full-detail"
+              href={`/builds/${slug}`}
               className={`${buttonStyles({ variant: "outline", size: "lg" })} group`}
             >
               Explore Build

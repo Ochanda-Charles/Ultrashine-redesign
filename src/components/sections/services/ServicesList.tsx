@@ -6,14 +6,19 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { MessageCircle, Check } from "lucide-react";
-import { services, contactInfo } from "@/data/site-data";
 import { buttonStyles } from "@/components/ui/Button";
+import { urlFor } from "@/sanity/lib/image";
+import { WHATSAPP_URL } from "@/lib/constants";
+import type { SanityService } from "@/sanity/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ServicesList() {
+interface Props {
+  services: SanityService[]
+}
+
+export function ServicesList({ services }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const whatsapp = contactInfo.socials.find((s) => s.platform === "WhatsApp");
 
   useGSAP(
     () => {
@@ -42,39 +47,43 @@ export function ServicesList() {
   );
 
   return (
-    <section className="py-24 lg:py-32">
-      <div ref={containerRef} className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col gap-20 lg:gap-28">
+    <section className="py-20 sm:py-24 lg:py-32">
+      <div ref={containerRef} className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-col gap-16 sm:gap-20 lg:gap-28">
           {services.map((service, i) => {
             const isEven = i % 2 === 0;
+            const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
+              `Hi! I'm interested in your ${service.title} service.`
+            )}`;
 
             return (
               <div
-                key={service.id}
-                className="service-row grid grid-cols-1 items-center gap-10 opacity-0 lg:grid-cols-2 lg:gap-16"
+                key={service._id}
+                className="service-row grid grid-cols-1 items-center gap-8 opacity-0 sm:gap-10 md:grid-cols-2 lg:gap-16"
               >
                 {/* Image */}
                 <div
                   className={`relative overflow-hidden rounded-2xl ${
-                    isEven ? "lg:order-1" : "lg:order-2"
+                    isEven ? "md:order-1" : "md:order-2"
                   }`}
                 >
                   <div className="aspect-[16/10] relative">
-                    <Image
-                      src={service.image}
-                      alt={service.title}
-                      fill
-                      className="object-cover transition-transform duration-500 hover:scale-105"
-                    />
+                    {service.image ? (
+                      <Image
+                        src={urlFor(service.image).width(800).height(500).url()}
+                        alt={service.title}
+                        fill
+                        className="object-cover transition-transform duration-500 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-charcoal-700" />
+                    )}
                     <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
                   </div>
                 </div>
 
                 {/* Content */}
-                <div className={isEven ? "lg:order-2" : "lg:order-1"}>
-                  <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-widest text-gold-400">
-                    {service.tagline}
-                  </span>
+                <div className={isEven ? "md:order-2" : "md:order-1"}>
                   <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
                     {service.title}
                   </h3>
@@ -83,24 +92,24 @@ export function ServicesList() {
                   </p>
 
                   {/* Features */}
-                  <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {service.features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="flex items-center gap-2 text-sm text-charcoal-200"
-                      >
-                        <Check className="h-4 w-4 shrink-0 text-gold-400" strokeWidth={2} />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
+                  {service.features?.length > 0 && (
+                    <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {service.features.map((feature) => (
+                        <li
+                          key={feature}
+                          className="flex items-center gap-2 text-sm text-charcoal-200"
+                        >
+                          <Check className="h-4 w-4 shrink-0 text-brand-400" strokeWidth={2} />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                  {/* Price + CTA */}
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                  {/* CTA */}
+                  <div className="mt-8">
                     <a
-                      href={`${whatsapp?.url}?text=${encodeURIComponent(
-                        `Hi! I'm interested in your ${service.title} service.`
-                      )}`}
+                      href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonStyles({ variant: "whatsapp", size: "md" })}
@@ -108,9 +117,6 @@ export function ServicesList() {
                       <MessageCircle className="h-4 w-4" />
                       Get a Quote
                     </a>
-                    <span className="text-sm font-medium text-charcoal-400">
-                      {service.priceRange}
-                    </span>
                   </div>
                 </div>
               </div>

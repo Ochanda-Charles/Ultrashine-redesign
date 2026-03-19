@@ -3,17 +3,121 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { navigation } from "@/data/site-data";
+import { navigation } from "@/lib/constants";
 import { buttonStyles } from "@/components/ui/Button";
 
-export function Navbar() {
+// Inline SVG wheel for the Velocity Forged animation
+function WheelIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
+      {/* 5 spokes */}
+      {[0, 72, 144, 216, 288].map((deg) => (
+        <line
+          key={deg}
+          x1="12"
+          y1="5"
+          x2="12"
+          y2="9"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          transform={`rotate(${deg} 12 12)`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const VELOCITY_HREF = "/velocity-forged";
+
+// Synthesised metal clash/sword clang using Web Audio API — no external files
+function playWheelSound() {
+  try {
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    // Layer 1: Harsh initial impact — burst of broadband noise with
+    // sharp attack simulating metal-on-metal contact
+    const impactLen = Math.round(ctx.sampleRate * 0.08);
+    const impactBuf = ctx.createBuffer(1, impactLen, ctx.sampleRate);
+    const impactData = impactBuf.getChannelData(0);
+    for (let i = 0; i < impactLen; i++) {
+      // Shape as sharp transient that decays fast
+      impactData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (impactLen * 0.15));
+    }
+    const impact = ctx.createBufferSource();
+    impact.buffer = impactBuf;
+    const impactGain = ctx.createGain();
+    impactGain.gain.setValueAtTime(0.25, now);
+    impact.connect(impactGain).connect(ctx.destination);
+    impact.start(now);
+
+    // Layer 2: Metallic ring-out — multiple inharmonic frequencies like
+    // vibrating steel blades (inharmonic partials are what make metal
+    // sound different from bells or strings)
+    const clangFreqs = [1350, 2150, 3400, 4750, 6800];
+    const clangDecays = [0.5, 0.4, 0.3, 0.25, 0.15];
+    clangFreqs.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(freq, now);
+      // Slight pitch drop as vibration settles
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.92, now + clangDecays[i]);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + clangDecays[i]);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + clangDecays[i] + 0.05);
+    });
+
+    // Layer 3: Scraping overtone — high-passed noise with resonant peak
+    // for the "shing" sliding-metal quality
+    const shingLen = Math.round(ctx.sampleRate * 0.35);
+    const shingBuf = ctx.createBuffer(1, shingLen, ctx.sampleRate);
+    const shingData = shingBuf.getChannelData(0);
+    for (let i = 0; i < shingLen; i++) shingData[i] = Math.random() * 2 - 1;
+    const shing = ctx.createBufferSource();
+    shing.buffer = shingBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(5000, now);
+    bp.frequency.exponentialRampToValueAtTime(2500, now + 0.3);
+    bp.Q.value = 5;
+    const shingGain = ctx.createGain();
+    shingGain.gain.setValueAtTime(0.08, now);
+    shingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    shing.connect(bp).connect(shingGain).connect(ctx.destination);
+    shing.start(now);
+    shing.stop(now + 0.35);
+
+    setTimeout(() => ctx.close(), 1500);
+  } catch {
+    // Silently fail — sound is non-essential
+  }
+}
+
+interface NavbarProps {
+  logoUrl?: string;
+}
+
+export function Navbar({ logoUrl }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [vfAnimating, setVfAnimating] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   // Intersection observer for scroll-triggered style change
   useEffect(() => {
@@ -55,6 +159,27 @@ export function Navbar() {
     setMobileOpen((prev) => !prev);
   }, []);
 
+  // Velocity Forged click handler — triggers wheel animation then navigates
+  const handleVelocityClick = useCallback(
+    (e: React.MouseEvent | React.KeyboardEvent, fromMobile = false) => {
+      // Keyboard: only trigger on Enter/Space
+      if ("key" in e && e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if (vfAnimating) return;
+
+      setVfAnimating(true);
+      playWheelSound();
+      // Navigate after the animation completes (~1.2s)
+      setTimeout(() => {
+        if (fromMobile) setMobileOpen(false);
+        router.push(VELOCITY_HREF);
+        // Reset animation state after navigation starts
+        setTimeout(() => setVfAnimating(false), 400);
+      }, 1200);
+    },
+    [vfAnimating, router]
+  );
+
   return (
     <>
       {/* Sentinel element for intersection observer */}
@@ -64,14 +189,14 @@ export function Navbar() {
         aria-hidden="true"
       />
 
-      <header
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-charcoal-900/95 shadow-lg shadow-black/20 backdrop-blur-md"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-7xl items-center px-6 py-4">
+      <header className="fixed top-0 right-0 left-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6">
+        <nav
+          className={`mx-auto flex max-w-6xl items-center rounded-2xl border transition-all duration-500 ${
+            scrolled
+              ? "border-white/10 bg-charcoal-900/80 py-2.5 px-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:px-5"
+              : "border-white/[0.07] bg-white/[0.04] py-3 px-4 backdrop-blur-md sm:px-5"
+          }`}
+        >
           {/* Logo — left */}
           <div className="flex-1">
             <Link
@@ -79,38 +204,103 @@ export function Navbar() {
               className="transition-opacity hover:opacity-80"
             >
               <Image
-                src="/ultrashine_auto_logo.png"
+                src={logoUrl || "/ultrashine_auto_logo.png"}
                 alt="Ultrashine Auto"
                 width={160}
                 height={48}
                 priority
-                className="h-10 w-auto"
+                className="h-8 w-auto transition-all duration-300"
               />
             </Link>
           </div>
 
           {/* Nav links — center */}
-          <div className="hidden items-center gap-1 lg:flex">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  pathname === item.href
-                    ? "text-gold-400"
-                    : "text-white/80 hover:text-gold-400"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <div className="hidden items-center gap-0.5 lg:flex">
+            {navigation.map((item) =>
+              item.href === VELOCITY_HREF ? (
+                <button
+                  key={item.href}
+                  type="button"
+                  role="link"
+                  onClick={handleVelocityClick}
+                  onKeyDown={handleVelocityClick}
+                  className={`relative overflow-hidden rounded-lg px-3.5 py-1.5 text-sm transition-all duration-200 ${
+                    pathname === item.href
+                      ? "bg-white/10 text-brand-400"
+                      : "text-white/50 hover:bg-white/5 hover:text-white/80"
+                  }`}
+                >
+                  {/* Silver wheel — rolls left to right through the button */}
+                  <motion.span
+                    className="pointer-events-none absolute top-1/2 -translate-y-1/2"
+                    initial={false}
+                    animate={
+                      vfAnimating
+                        ? {
+                            opacity: [0, 1, 1, 1, 0],
+                            x: ["-110%", "0%", "50%", "100%", "110%"],
+                            rotate: [0, 360, 540, 680, 720],
+                            scale: [0.6, 1.2, 1.3, 1.2, 0.6],
+                          }
+                        : { opacity: 0, x: "-110%", rotate: 0, scale: 0.6 }
+                    }
+                    transition={
+                      vfAnimating
+                        ? {
+                            duration: 0.85,
+                            ease: [0.16, 1, 0.3, 1],
+                            times: [0, 0.2, 0.5, 0.8, 1],
+                          }
+                        : { duration: 0 }
+                    }
+                  >
+                    <WheelIcon className="h-10 w-10 text-[#C0C0C0] drop-shadow-[0_0_6px_rgba(192,192,192,0.6)]" />
+                  </motion.span>
+
+                  {/* Blade glint — diagonal metallic sweep across the button */}
+                  <motion.span
+                    className="pointer-events-none absolute inset-0"
+                    initial={false}
+                    animate={
+                      vfAnimating
+                        ? { x: ["-120%", "120%"] }
+                        : { x: "-120%" }
+                    }
+                    transition={
+                      vfAnimating
+                        ? { duration: 0.5, delay: 0.55, ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 0 }
+                    }
+                    style={{
+                      background:
+                        "linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.5) 45%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.5) 55%, transparent 65%)",
+                    }}
+                  />
+                  <span className="relative z-10 font-display italic tracking-wide">
+                    {item.label}
+                  </span>
+                </button>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+                    pathname === item.href
+                      ? "bg-white/10 text-brand-400"
+                      : "text-white/70 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
           </div>
 
           {/* CTA + hamburger — right */}
           <div className="flex flex-1 items-center justify-end gap-4">
             <Link
               href="/contact"
-              className={`hidden lg:inline-flex ${buttonStyles({
+              className={`hidden rounded-xl lg:inline-flex ${buttonStyles({
                 variant: "primary",
                 size: "sm",
               })}`}
@@ -147,17 +337,78 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 + i * 0.06, duration: 0.4 }}
                 >
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`font-display text-2xl font-semibold transition-colors ${
-                      pathname === item.href
-                        ? "text-gold-400"
-                        : "text-white hover:text-gold-400"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
+                  {item.href === VELOCITY_HREF ? (
+                    <button
+                      type="button"
+                      role="link"
+                      onClick={(e) => handleVelocityClick(e, true)}
+                      className={`relative overflow-hidden font-display text-2xl font-semibold italic tracking-wide transition-colors ${
+                        pathname === item.href
+                          ? "text-brand-400"
+                          : "text-white/50 hover:text-brand-400"
+                      }`}
+                    >
+                      {/* Silver wheel — rolls left to right through the button */}
+                      <motion.span
+                        className="pointer-events-none absolute top-1/2 -translate-y-1/2"
+                        initial={false}
+                        animate={
+                          vfAnimating
+                            ? {
+                                opacity: [0, 1, 1, 1, 0],
+                                x: ["-110%", "0%", "50%", "100%", "110%"],
+                                rotate: [0, 360, 540, 680, 720],
+                                scale: [0.6, 1.2, 1.3, 1.2, 0.6],
+                              }
+                            : { opacity: 0, x: "-110%", rotate: 0, scale: 0.6 }
+                        }
+                        transition={
+                          vfAnimating
+                            ? {
+                                duration: 0.85,
+                                ease: [0.16, 1, 0.3, 1],
+                                times: [0, 0.2, 0.5, 0.8, 1],
+                              }
+                            : { duration: 0 }
+                        }
+                      >
+                        <WheelIcon className="h-14 w-14 text-[#C0C0C0] drop-shadow-[0_0_8px_rgba(192,192,192,0.6)]" />
+                      </motion.span>
+
+                      {/* Blade glint sweep */}
+                      <motion.span
+                        className="pointer-events-none absolute inset-0"
+                        initial={false}
+                        animate={
+                          vfAnimating
+                            ? { x: ["-120%", "120%"] }
+                            : { x: "-120%" }
+                        }
+                        transition={
+                          vfAnimating
+                            ? { duration: 0.5, delay: 0.55, ease: [0.22, 1, 0.36, 1] }
+                            : { duration: 0 }
+                        }
+                        style={{
+                          background:
+                            "linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.5) 45%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.5) 55%, transparent 65%)",
+                        }}
+                      />
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`font-display text-2xl font-semibold transition-colors ${
+                        pathname === item.href
+                          ? "text-brand-400"
+                          : "text-white hover:text-brand-400"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </motion.div>
               ))}
 
@@ -178,6 +429,47 @@ export function Navbar() {
                 </Link>
               </motion.div>
             </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Page-level "switching company" wipe overlay for Velocity Forged */}
+      <AnimatePresence>
+        {vfAnimating && (
+          <motion.div
+            className="pointer-events-none fixed inset-0 z-[60] origin-left"
+            initial={{ scaleX: 0, opacity: 1 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              scaleX: { duration: 0.7, delay: 0.45, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: 0.3, delay: 1.15 },
+            }}
+            style={{ transformOrigin: "left" }}
+          >
+            {/* Dark wipe panel */}
+            <div className="absolute inset-0 bg-charcoal-900" />
+            {/* Subtle brand accent line at the leading edge */}
+            <motion.div
+              className="absolute top-0 right-0 bottom-0 w-px bg-brand-400/60"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 1, 0] }}
+              transition={{ duration: 0.7, delay: 0.45, times: [0, 0.1, 0.8, 1] }}
+            />
+            {/* Centered branding hint during transition */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, delay: 0.75 }}
+                className="flex items-center gap-3 text-white/80"
+              >
+                <WheelIcon className="h-8 w-8 animate-spin text-[#C0C0C0] drop-shadow-[0_0_8px_rgba(192,192,192,0.4)]" />
+                <span className="font-display text-lg font-semibold tracking-wide">
+                  Velocity Forged
+                </span>
+              </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
