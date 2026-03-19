@@ -193,6 +193,7 @@ const slideIn = {
 // ─── Main Modal ─────────────────────────────────────────────────────────────
 
 export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProps) {
+  const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<"upload" | "preview">("upload");
   const [image, setImage] = useState<LoadedImage | null>(null);
 
@@ -215,6 +216,9 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
 
   const aiCacheRef = useRef<Map<string, string>>(new Map());
   const abortRef = useRef<AbortController | null>(null);
+
+  // SSR guard — createPortal needs document.body
+  useEffect(() => { setMounted(true); }, []);
 
   // Body scroll lock
   useEffect(() => {
@@ -522,6 +526,8 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
   const showImageDisplay = comboMode
     ? selectedServices.size > 0 && expandedService !== null
     : expandedService !== null;
+
+  if (!mounted) return null;
 
   return createPortal(
     <AnimatePresence>
