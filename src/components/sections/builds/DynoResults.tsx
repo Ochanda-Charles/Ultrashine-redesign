@@ -36,12 +36,6 @@ const colorCycle = [
   "from-brand-400 to-racing-red",
 ];
 
-const defaultDynoStats: DynoStat[] = [
-  { value: 550, unit: "BHP", label: "Peak Horsepower", stockValue: 211, color: "from-brand-400 to-brand-600" },
-  { value: 750, unit: "NM", label: "Peak Torque", stockValue: 350, color: "from-racing-red to-racing-red-dark" },
-  { value: 4.0, unit: "s", label: "0–100 km/h", stockValue: 7.5, color: "from-emerald-accent to-emerald-dark" },
-  { value: 7.9, unit: "s", label: "100–200 km/h", stockValue: 22.0, color: "from-brand-400 to-racing-red" },
-];
 
 function getGainLabel(stat: DynoStat): string {
   if (stat.unit === "s") {
@@ -81,9 +75,12 @@ function ProgressBar({
 }
 
 export function DynoResults({ dynoStats: cmsDynoStats }: DynoResultsProps) {
-  const dynoStats: DynoStat[] = cmsDynoStats && cmsDynoStats.length > 0
-    ? cmsDynoStats.map((s, i) => ({ ...s, color: colorCycle[i % colorCycle.length] }))
-    : defaultDynoStats;
+  if (!cmsDynoStats || cmsDynoStats.length === 0) return null;
+
+  const dynoStats: DynoStat[] = cmsDynoStats.map((s, i) => ({
+    ...s,
+    color: colorCycle[i % colorCycle.length],
+  }));
   return (
     <section className="py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

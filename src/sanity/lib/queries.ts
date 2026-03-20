@@ -22,7 +22,7 @@ export const FEATURED_GALLERY_QUERY = groq`*[_type == "galleryItem" && featured 
 }`
 
 // Builds
-export const ALL_BUILDS_QUERY = groq`*[_type == "build"] {
+export const ALL_BUILDS_QUERY = groq`*[_type == "build"] | order(_createdAt asc) {
   _id, title, slug, subtitle, nickname, heroImage, stats, tag
 }`
 

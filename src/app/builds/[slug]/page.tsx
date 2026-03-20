@@ -63,16 +63,20 @@ export default async function BuildPage({ params }: Props) {
     ? urlFor(build.heroImage).width(1920).height(1080).url()
     : undefined;
 
-  const angleShowcaseData = build.angleShowcase?.map((a) => ({
-    src: urlFor(a.image).width(1920).height(1080).url(),
-    label: a.label,
-    caption: a.label,
-  }));
+  const angleShowcaseData = build.angleShowcase
+    ?.filter((a) => a.image?.asset)
+    .map((a) => ({
+      src: urlFor(a.image).width(1920).height(1080).url(),
+      label: a.label,
+      caption: a.label,
+    }));
 
-  const galleryData = build.gallery?.map((img, i) => ({
-    src: urlFor(img).width(800).height(800).url(),
-    alt: `${build.title} — photo ${i + 1}`,
-  }));
+  const galleryData = build.gallery
+    ?.filter((img) => img?.asset)
+    .map((img, i) => ({
+      src: urlFor(img).width(800).height(800).url(),
+      alt: `${build.title} — photo ${i + 1}`,
+    }));
 
   // Pick images for the story section — prefer gallery, fall back to angle showcase
   const storyImages =
@@ -91,21 +95,11 @@ export default async function BuildPage({ params }: Props) {
         imageUrl={heroImageUrl}
         stats={buildHeroStats(build.stats)}
       />
-      {build.storyBlocks && build.storyBlocks.length > 0 && (
-        <BuildStory storyBlocks={build.storyBlocks} images={storyImages} />
-      )}
-      {angleShowcaseData && angleShowcaseData.length > 0 && (
-        <MultiAngleShowcase angles={angleShowcaseData} />
-      )}
-      {build.specTabs && build.specTabs.length > 0 && (
-        <TechSpecs specTabs={build.specTabs} />
-      )}
-      {build.dynoStats && build.dynoStats.length > 0 && (
-        <DynoResults dynoStats={build.dynoStats} />
-      )}
-      {galleryData && galleryData.length > 0 && (
-        <BuildGallery images={galleryData} title={build.title} />
-      )}
+      <BuildStory storyBlocks={build.storyBlocks} images={storyImages} />
+      <MultiAngleShowcase angles={angleShowcaseData} />
+      <TechSpecs specTabs={build.specTabs} />
+      <DynoResults dynoStats={build.dynoStats} />
+      <BuildGallery images={galleryData} title={build.title} />
       <BuildCTA />
     </main>
   );

@@ -189,16 +189,16 @@ export function Navbar({ logoUrl }: NavbarProps) {
         aria-hidden="true"
       />
 
-      <header className="fixed top-0 right-0 left-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6">
+      <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6">
         <nav
-          className={`mx-auto flex max-w-6xl items-center rounded-2xl border transition-all duration-500 ${
+          className={`pointer-events-auto mx-auto flex max-w-6xl items-center rounded-2xl border transition-all duration-500 ${
             scrolled
-              ? "border-white/10 bg-charcoal-900/80 py-2.5 px-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:px-5"
-              : "border-white/[0.07] bg-white/[0.04] py-3 px-4 backdrop-blur-md sm:px-5"
+              ? "border-white/10 bg-charcoal-900/80 py-2 px-3 shadow-2xl shadow-black/30 backdrop-blur-xl sm:py-2.5 sm:px-5"
+              : "border-white/[0.07] bg-white/[0.04] py-2.5 px-3 backdrop-blur-md sm:py-3 sm:px-5"
           }`}
         >
           {/* Logo — left */}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <Link
               href="/"
               className="transition-opacity hover:opacity-80"
@@ -209,7 +209,7 @@ export function Navbar({ logoUrl }: NavbarProps) {
                 width={160}
                 height={48}
                 priority
-                className="h-8 w-auto transition-all duration-300"
+                className="h-7 w-auto transition-all duration-300 sm:h-8"
               />
             </Link>
           </div>
@@ -297,13 +297,10 @@ export function Navbar({ logoUrl }: NavbarProps) {
           </div>
 
           {/* CTA + hamburger — right */}
-          <div className="flex flex-1 items-center justify-end gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Link
               href="/contact"
-              className={`hidden rounded-xl lg:inline-flex ${buttonStyles({
-                variant: "primary",
-                size: "sm",
-              })}`}
+              className="inline-flex items-center justify-center rounded-lg bg-brand-400 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-brand-500/20 transition-all hover:bg-brand-300 sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm"
             >
               Book Service
             </Link>
@@ -313,7 +310,7 @@ export function Navbar({ logoUrl }: NavbarProps) {
               className="rounded-lg p-2 text-white transition-colors hover:bg-white/10 lg:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
             >
-              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </nav>

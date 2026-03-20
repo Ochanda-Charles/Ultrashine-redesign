@@ -27,22 +27,16 @@ const spanPattern = [
   "sm:col-span-2 sm:row-span-2", "", "", "sm:col-span-2", "", "", "", "",
 ];
 
-const defaultGalleryImages: GalleryImage[] = [
-  { src: "/b81.jpg", alt: "B8.5 A5 — Front three-quarter view", span: "sm:col-span-2 sm:row-span-2" },
-  { src: "/b82.jpg", alt: "B8.5 A5 — Side profile", span: "" },
-  { src: "/b83.jpg", alt: "B8.5 A5 — Rear detail", span: "" },
-  { src: "/b84.jpg", alt: "B8.5 A5 — Engine bay", span: "sm:col-span-2" },
-  { src: "/b81.jpg", alt: "B8.5 A5 — Wheel detail", span: "" },
-  { src: "/b82.jpg", alt: "B8.5 A5 — Interior cockpit", span: "" },
-  { src: "/b83.jpg", alt: "B8.5 A5 — Ceramic coating reflection", span: "" },
-  { src: "/b84.jpg", alt: "B8.5 A5 — Rear three-quarter", span: "" },
-];
 
 export function BuildGallery({ images, title }: BuildGalleryProps) {
-  const galleryImages: GalleryImage[] = images && images.length > 0
-    ? images.map((img, i) => ({ ...img, span: spanPattern[i % spanPattern.length] }))
-    : defaultGalleryImages;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  if (!images || images.length === 0) return null;
+
+  const galleryImages: GalleryImage[] = images.map((img, i) => ({
+    ...img,
+    span: spanPattern[i % spanPattern.length],
+  }));
 
   const openLightbox = (i: number) => setLightboxIndex(i);
   const closeLightbox = () => setLightboxIndex(null);

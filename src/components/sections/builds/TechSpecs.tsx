@@ -26,54 +26,6 @@ interface Tab {
   specs: SpecItem[];
 }
 
-const tabs: Tab[] = [
-  {
-    id: "performance",
-    label: "Performance",
-    specs: [
-      { label: "Engine", value: "2.0 TFSI — Fully Built Internals", icon: <Cog className="h-4 w-4" /> },
-      { label: "Turbo", value: "Hybrid Turbo (IS38 Based)", icon: <Wind className="h-4 w-4" /> },
-      { label: "Power Output", value: "550 BHP @ 6,800 RPM", icon: <Zap className="h-4 w-4" /> },
-      { label: "Torque", value: "750 NM @ 3,200 RPM", icon: <Gauge className="h-4 w-4" /> },
-      { label: "0–100 km/h", value: "4.0 seconds", icon: <Gauge className="h-4 w-4" /> },
-      { label: "100–200 km/h", value: "7.9 seconds", icon: <Gauge className="h-4 w-4" /> },
-      { label: "Drivetrain", value: "quattro AWD — Haldex Gen V", icon: <Disc3 className="h-4 w-4" /> },
-      { label: "Transmission", value: "7-Speed DSG — Stage 3 Clutch", icon: <Cog className="h-4 w-4" /> },
-      { label: "Fueling", value: "Upgraded HPFP + Port Injection", icon: <Fuel className="h-4 w-4" /> },
-      { label: "Exhaust", value: "Full Turbo-Back — Valved Muffler", icon: <Wind className="h-4 w-4" /> },
-    ],
-  },
-  {
-    id: "exterior",
-    label: "Exterior",
-    specs: [
-      { label: "Paint Protection", value: "XPEL Ultimate Plus PPF — Full Body", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Ceramic Coating", value: "Ceramic Pro 9H — 4 Layers", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Paint Correction", value: "Multi-Stage — Machine Polished", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Front Splitter", value: "Carbon Fiber — Gloss Finish", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Mirror Caps", value: "Carbon Fiber Replacement Caps", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Rear Diffuser", value: "Carbon Fiber — S-Line Integration", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Spoiler", value: "Low-Profile Lip — Carbon Fiber", icon: <Paintbrush className="h-4 w-4" /> },
-      { label: "Wheels", value: '19" Forged — Custom Fitment', icon: <Disc3 className="h-4 w-4" /> },
-      { label: "Suspension", value: "Coilovers — Adjustable Damping", icon: <Cog className="h-4 w-4" /> },
-      { label: "Window Tint", value: "Ceramic Film — 15% All Around", icon: <Paintbrush className="h-4 w-4" /> },
-    ],
-  },
-  {
-    id: "interior",
-    label: "Interior",
-    specs: [
-      { label: "Upholstery", value: "Deep-Cleaned + Leather Conditioned", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Ceramic Protection", value: "Interior Surfaces — Ceramic Coated", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Dashboard", value: "Restored + UV Protected", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Steering Wheel", value: "Flat-Bottom — Alcantara Wrap", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Shift Paddles", value: "Extended Aluminium Paddles", icon: <Cog className="h-4 w-4" /> },
-      { label: "Head Unit", value: "Upgraded — Apple CarPlay / Android Auto", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Pedals", value: "Brushed Aluminium Sport Pedals", icon: <Armchair className="h-4 w-4" /> },
-      { label: "Engine Bay", value: "Show-Car Detailed + Dressed", icon: <Cog className="h-4 w-4" /> },
-    ],
-  },
-];
 
 interface TechSpecsProps {
   specTabs?: Array<{ tabName: string; specs: string[] }>;
@@ -103,8 +55,10 @@ function buildTabsFromCMS(cmsTabs: Array<{ tabName: string; specs: string[] }>):
 }
 
 export function TechSpecs({ specTabs }: TechSpecsProps) {
-  const displayTabs = specTabs && specTabs.length > 0 ? buildTabsFromCMS(specTabs) : tabs;
+  const displayTabs = specTabs && specTabs.length > 0 ? buildTabsFromCMS(specTabs) : [];
   const [activeTab, setActiveTab] = useState(displayTabs[0]?.id ?? "performance");
+
+  if (displayTabs.length === 0) return null;
 
   const currentTab = displayTabs.find((t) => t.id === activeTab) ?? displayTabs[0];
 

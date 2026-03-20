@@ -20,28 +20,7 @@ interface MultiAngleShowcaseProps {
   angles?: Angle[];
 }
 
-const defaultAngles: Angle[] = [
-  {
-    src: "/images/builds/m4-after.jpg",
-    label: "Front Profile",
-    caption: "Aggressive stance with carbon fiber splitter and signature lighting",
-  },
-  {
-    src: "/images/builds/m4-before.jpg",
-    label: "Side Profile",
-    caption: "Clean lines accentuated by the lowered suspension and forged wheels",
-  },
-  {
-    src: "/ultrashine_transparent.png",
-    label: "Rear Three-Quarter",
-    caption: "Carbon diffuser and quad exhaust tips define the rear presence",
-  },
-  {
-    src: "/ultrashine_transparent2.png",
-    label: "Detail Shot",
-    caption: "Ceramic Pro 9H coating delivering mirror-like depth and clarity",
-  },
-];
+
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -380,7 +359,8 @@ function DesktopShowcase({ angles }: { angles: Angle[] }) {
 
 export function MultiAngleShowcase({ angles: cmsAngles }: MultiAngleShowcaseProps) {
   const isMobile = useIsMobile();
-  const angles = cmsAngles && cmsAngles.length > 0 ? cmsAngles : defaultAngles;
 
-  return isMobile ? <MobileCarousel angles={angles} /> : <DesktopShowcase angles={angles} />;
+  if (!cmsAngles || cmsAngles.length === 0) return null;
+
+  return isMobile ? <MobileCarousel angles={cmsAngles} /> : <DesktopShowcase angles={cmsAngles} />;
 }

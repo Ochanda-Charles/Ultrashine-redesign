@@ -38,7 +38,7 @@ export function AboutHero({ label, title, description, imageUrl }: AboutHeroProp
       </motion.div>
 
       {/* Dark overlay */}
-      <div className="absolute inset-0 bg-charcoal-900/70" />
+      <div className="pointer-events-none absolute inset-0 bg-charcoal-900/70" />
 
       {/* Noise texture */}
       <div
@@ -50,7 +50,7 @@ export function AboutHero({ label, title, description, imageUrl }: AboutHeroProp
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:py-32">
+      <div className="relative mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:py-32">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

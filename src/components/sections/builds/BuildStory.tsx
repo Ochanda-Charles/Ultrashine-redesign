@@ -19,62 +19,6 @@ interface BuildStoryProps {
   images?: string[];
 }
 
-const defaultStoryBlocks: StoryBlock[] = [
-  {
-    label: "The Vision",
-    paragraphs: [
-      "The B8.5 A5 arrived at Ultrashine Auto as a clean, understated coupe — and left as a 550-horsepower performance sculpture. This wasn't a bolt-on project. Every modification was deliberate, engineered for maximum impact with OEM-level integration.",
-      "The brief was simple: build the fastest, most refined B8 platform A5 in East Africa without sacrificing daily usability. Every component was hand-selected for synergy — no compromise, no shortcuts.",
-    ],
-    highlights: [
-      "550-horsepower",
-      "performance sculpture",
-      "fastest",
-      "no compromise",
-    ],
-  },
-  {
-    label: "Drivetrain",
-    paragraphs: [
-      "At the heart of this build sits a fully built 2.0 TFSI pushing 550BHP and 750NM through Audi's legendary quattro all-wheel-drive system. A hybrid turbo setup with upgraded internals, forged pistons, and strengthened rods delivers relentless power across the entire rev range.",
-      "The DSG gearbox was rebuilt with an upgraded clutch pack and TCU tune for lightning-fast shifts under full load. The result: a four-second 0–100 sprint and a 100–200 time that embarrasses cars costing three times as much.",
-    ],
-    highlights: [
-      "550BHP",
-      "750NM",
-      "quattro",
-      "hybrid turbo",
-      "four-second",
-    ],
-  },
-  {
-    label: "Exterior",
-    paragraphs: [
-      "The bodywork received Ultrashine's signature multi-stage paint correction before being sealed under a full-body XPEL Ultimate Plus PPF wrap. Over that, a Ceramic Pro 9H coating delivers a depth of gloss that stops people in their tracks.",
-      "Subtle aero enhancements — a carbon fiber front splitter, mirror caps, rear diffuser, and a low-profile spoiler — complete the look without turning the car into a caricature. Aggressive, but composed.",
-    ],
-    highlights: [
-      "XPEL Ultimate Plus",
-      "Ceramic Pro 9H",
-      "carbon fiber",
-      "Aggressive, but composed",
-    ],
-  },
-  {
-    label: "The Ultrashine Touch",
-    paragraphs: [
-      "Every surface was treated. The engine bay was detailed to show-car standard. The wheels received dedicated ceramic coating. The interior was deep-cleaned, leather-treated, and finished with ceramic protection.",
-      "This is what happens when detailing meets engineering — a machine that performs as flawlessly as it looks. The B8.5 A5 is the definitive Ultrashine Signature Build.",
-    ],
-    highlights: [
-      "show-car standard",
-      "detailing meets engineering",
-      "definitive Ultrashine Signature Build",
-    ],
-  },
-];
-
-const defaultImages = ["/b81.jpg", "/b82.jpg", "/b83.jpg", "/b84.jpg"];
 
 function highlightText(text: string, highlights: string[]): React.ReactNode {
   let result: (string | React.JSX.Element)[] = [text];
@@ -115,10 +59,11 @@ function highlightText(text: string, highlights: string[]): React.ReactNode {
 
 export function BuildStory({ storyBlocks, images }: BuildStoryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const blocks =
-    storyBlocks && storyBlocks.length > 0 ? storyBlocks : defaultStoryBlocks;
-  const blockImages =
-    images && images.length > 0 ? images : defaultImages;
+
+  if (!storyBlocks || storyBlocks.length === 0) return null;
+
+  const blocks: StoryBlock[] = storyBlocks;
+  const blockImages = images && images.length > 0 ? images : [];
 
   useGSAP(
     () => {
@@ -197,7 +142,7 @@ export function BuildStory({ storyBlocks, images }: BuildStoryProps) {
         {/* Story blocks — editorial flow */}
         <div className="space-y-0">
           {blocks.map((block, i) => {
-            const imageUrl = blockImages[i % blockImages.length];
+            const imageUrl = blockImages.length > 0 ? blockImages[i % blockImages.length] : null;
             // Pick the longest highlight as the pull quote
             const pullQuote = [...block.highlights].sort(
               (a, b) => b.length - a.length
@@ -237,7 +182,7 @@ export function BuildStory({ storyBlocks, images }: BuildStoryProps) {
                 </div>
 
                 {/* ── Interstitial image ── */}
-                {i < blocks.length - 1 && (
+                {imageUrl && i < blocks.length - 1 && (
                   <div className="story-image mx-auto max-w-5xl px-4 opacity-0 sm:px-6">
                     <div className="relative aspect-[21/9] overflow-hidden rounded-xl sm:rounded-2xl">
                       <Image
@@ -262,7 +207,7 @@ export function BuildStory({ storyBlocks, images }: BuildStoryProps) {
                 )}
 
                 {/* Last block gets a final image below */}
-                {i === blocks.length - 1 && (
+                {imageUrl && i === blocks.length - 1 && (
                   <div className="story-image mx-auto max-w-5xl px-4 opacity-0 sm:px-6">
                     <div className="relative aspect-[21/9] overflow-hidden rounded-xl sm:rounded-2xl">
                       <Image

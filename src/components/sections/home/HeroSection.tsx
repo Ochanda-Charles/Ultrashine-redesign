@@ -40,7 +40,7 @@ function StaggeredHeading({ heading }: { heading?: string }) {
   return (
     <h1 className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl md:text-6xl lg:text-[6.5625rem]">
       {words.map((word, wi) => (
-        <span key={wi} className={word.gold ? "text-brand-400" : ""}>
+        <span key={wi} className={`inline-flex ${word.gold ? "text-brand-400" : ""}`}>
           {word.text.split("").map((char) => {
             const idx = charIndex++;
             return (

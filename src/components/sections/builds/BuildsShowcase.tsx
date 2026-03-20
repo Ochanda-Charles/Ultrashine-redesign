@@ -74,6 +74,21 @@ export function BuildsShowcase({ builds }: BuildsShowcaseProps) {
     setCurrentIndex((prev) => (prev === builds.length - 1 ? 0 : prev + 1));
   }, [builds.length]);
 
+  // Pause auto-play when hero is not in viewport
+  const sectionRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !hasMultiple) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) setIsAutoPlaying(false);
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMultiple]);
+
   // Auto-play carousel
   useEffect(() => {
     if (!hasMultiple || !isAutoPlaying) return;
@@ -103,7 +118,12 @@ export function BuildsShowcase({ builds }: BuildsShowcaseProps) {
   const hasStats = stats && (stats.bhp || stats.torque || stats.zeroToHundred);
 
   return (
-    <section className="relative min-h-[60vh] overflow-hidden bg-charcoal-900 sm:min-h-[70vh] md:h-screen md:min-h-[700px]">
+    <section
+      ref={sectionRef}
+      className="relative min-h-[60vh] overflow-hidden bg-charcoal-900 sm:min-h-[70vh] md:h-screen md:min-h-[700px]"
+      onMouseEnter={() => setIsAutoPlaying(false)}
+      onMouseLeave={() => setIsAutoPlaying(true)}
+    >
       {/* Background images — crossfade with zoom */}
       <AnimatePresence mode="popLayout">
         <motion.div

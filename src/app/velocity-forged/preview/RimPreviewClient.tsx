@@ -499,10 +499,12 @@ export function RimPreviewClient({ wheels }: Props) {
 
   // ── Render ────────────────────────────────────────────────────────────
 
+  const hasActiveService = activeService !== null;
+
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-[#080c14]">
+    <div className="fixed inset-0 z-[70] flex h-dvh flex-col bg-[#080c14]">
       {/* ─── Top Bar ─── */}
-      <header className="relative z-20 flex shrink-0 items-center justify-between border-b border-charcoal-800/40 px-2 py-1.5 sm:px-5 sm:py-2">
+      <header className="relative z-20 flex shrink-0 items-center justify-between border-b border-charcoal-800/40 px-4 py-2 sm:px-5">
         <div className="flex items-center gap-2.5">
           <Link
             href="/velocity-forged"
@@ -511,45 +513,43 @@ export function RimPreviewClient({ wheels }: Props) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="flex items-center gap-1.5">
-            <span className="font-display text-sm font-bold text-white">
+            <span className="font-display text-sm font-bold text-white sm:text-base">
               Ultrashine
             </span>
-            <span className="font-display text-sm font-bold text-brand-400">
+            <span className="font-display text-sm font-bold text-brand-400 sm:text-base">
               Preview
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {image && (
             <>
               <button
                 onClick={handleReset}
-                className="flex items-center gap-1.5 rounded-lg border border-charcoal-700/60 bg-charcoal-800/50 px-2 py-1.5 text-[11px] font-medium text-charcoal-300 transition-all hover:border-charcoal-600 hover:bg-charcoal-700 hover:text-white"
+                className="flex items-center gap-1.5 rounded-lg border border-charcoal-700/60 bg-charcoal-800/50 px-2.5 py-1.5 text-xs font-medium text-charcoal-300 transition-all hover:border-charcoal-600 hover:bg-charcoal-700 hover:text-white"
               >
                 <Camera className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">New Photo</span>
+                <span className="hidden sm:inline">Change Image</span>
               </button>
               {aiResultUrl && (
                 <button
                   onClick={handleDownload}
-                  className="flex items-center gap-1.5 rounded-lg border border-charcoal-700/60 bg-charcoal-800/50 px-2 py-1.5 text-[11px] font-medium text-charcoal-300 transition-all hover:border-brand-400/40 hover:bg-charcoal-700 hover:text-white"
+                  className="flex items-center gap-1.5 rounded-lg border border-charcoal-700/60 bg-charcoal-800/50 px-2.5 py-1.5 text-xs font-medium text-charcoal-300 transition-all hover:border-brand-400/40 hover:bg-charcoal-700 hover:text-white"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Save</span>
                 </button>
               )}
-              {activeService && (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2 py-1.5 text-[11px] font-semibold text-white transition-all hover:bg-emerald-500"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Enquire</span>
-                </a>
-              )}
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Book Service</span>
+              </a>
             </>
           )}
           <span className="flex items-center gap-1 rounded-md bg-purple-500/15 px-2 py-1 text-[10px] font-bold text-purple-400">
@@ -560,7 +560,7 @@ export function RimPreviewClient({ wheels }: Props) {
       </header>
 
       {/* ─── Main Content ─── */}
-      <div className="relative z-10 flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
         <AnimatePresence mode="wait">
           {!image ? (
             /* ── Upload Screen ─── */
@@ -588,7 +588,7 @@ export function RimPreviewClient({ wheels }: Props) {
               className="flex min-h-0 flex-1 flex-col md:flex-row"
             >
               {/* ── Sidebar (bottom on mobile, left on desktop) ─── */}
-              <aside className="order-2 flex max-h-[35vh] shrink-0 flex-col border-t border-charcoal-800/40 bg-[#0b0f18] md:order-1 md:max-h-none md:w-[260px] md:border-r md:border-t-0 lg:w-[300px]">
+              <aside className="order-2 flex max-h-[28vh] shrink-0 flex-col border-t border-charcoal-800/40 bg-[#0b0f18] md:order-1 md:max-h-none md:w-[260px] md:border-r md:border-t-0 lg:w-[300px]">
                 <div className="scrollbar-none flex-1 overflow-y-auto overflow-x-hidden p-2 md:p-2.5">
                   <AnimatePresence mode="wait">
                     {activeService === null ? (
@@ -715,74 +715,49 @@ export function RimPreviewClient({ wheels }: Props) {
                         transition={{ duration: 0.15 }}
                         className="flex flex-col gap-2"
                       >
-                        {/* Mobile: compact inline header */}
-                        <div className="flex items-center gap-2 md:hidden">
-                          <button
-                            onClick={handleBackToServices}
-                            className="flex shrink-0 items-center justify-center rounded-lg p-1 text-charcoal-400 transition-colors hover:text-white"
-                          >
-                            <ChevronLeft className="h-4 w-4" />
-                          </button>
-                          <div className="rounded-md bg-brand-400/15 p-1 text-brand-400">
+                        {/* Back button — always visible on both mobile and desktop */}
+                        <button
+                          onClick={handleBackToServices}
+                          className="flex items-center gap-1 text-[11px] font-medium text-charcoal-500 transition-colors hover:text-white"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                          Back to Services
+                        </button>
+
+                        {/* Service header card — consistent on all sizes */}
+                        <div className="flex items-center gap-3 rounded-xl bg-charcoal-800/50 px-3 py-2 md:px-3.5 md:py-2.5">
+                          <div className="rounded-lg bg-brand-400/15 p-1.5 text-brand-400 md:p-2">
                             {activeService === "rim-swap" ? (
-                              <Sparkles className="h-3.5 w-3.5" />
+                              <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
                             ) : (
                               activeServiceObj?.icon
                             )}
                           </div>
-                          <span className="text-[11px] font-bold text-white">
-                            {activeService === "rim-swap"
-                              ? "Velocity Forged"
-                              : activeLabel}
-                          </span>
-                          <span className="ml-auto flex items-center gap-1 rounded bg-purple-500/15 px-1.5 py-0.5 text-[9px] font-bold text-purple-400">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-xs font-bold text-white md:text-[13px]">
+                              {activeService === "rim-swap"
+                                ? "Velocity Forged"
+                                : activeLabel}
+                            </h3>
+                            <p className="text-[10px] text-charcoal-500 md:text-[11px]">
+                              {activeService === "rim-swap"
+                                ? "Premium bespoke wheel swap"
+                                : activeServiceObj?.subtitle}
+                            </p>
+                          </div>
+                          <span className="flex items-center gap-1 rounded bg-purple-500/15 px-1.5 py-0.5 text-[9px] font-bold text-purple-400 md:text-[10px]">
                             <Zap className="h-2.5 w-2.5" /> AI
                           </span>
                         </div>
 
-                        {/* Desktop: full header card */}
-                        <div className="hidden md:block">
-                          <button
-                            onClick={handleBackToServices}
-                            className="mb-2 flex items-center gap-1 text-[11px] font-medium text-charcoal-500 transition-colors hover:text-white"
-                          >
-                            <ChevronLeft className="h-3.5 w-3.5" />
-                            Back to Services
-                          </button>
-                          <div className="flex items-center gap-3 rounded-xl bg-charcoal-800/50 px-3.5 py-2.5">
-                            <div className="rounded-lg bg-brand-400/15 p-2 text-brand-400">
-                              {activeService === "rim-swap" ? (
-                                <Sparkles className="h-5 w-5" />
-                              ) : (
-                                activeServiceObj?.icon
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-[13px] font-bold text-white">
-                                {activeService === "rim-swap"
-                                  ? "Velocity Forged"
-                                  : activeLabel}
-                              </h3>
-                              <p className="text-[11px] text-charcoal-500">
-                                {activeService === "rim-swap"
-                                  ? "Premium bespoke wheel swap"
-                                  : activeServiceObj?.subtitle}
-                              </p>
-                            </div>
-                            <span className="flex items-center gap-1 rounded bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-bold text-purple-400">
-                              <Zap className="h-2.5 w-2.5" /> AI
-                            </span>
-                          </div>
-                        </div>
-
                         {renderControls()}
 
-                        {/* Generate button — inside scrollable area like VehiclePreviewModal */}
+                        {/* Desktop only: generate button inside sidebar */}
                         {canGenerate && (
                           <button
                             onClick={handleGenerate}
                             disabled={aiStatus === "processing"}
-                            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-purple-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:from-brand-400 hover:to-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="mt-2 hidden w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-purple-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:from-brand-400 hover:to-purple-500 disabled:cursor-not-allowed disabled:opacity-50 md:flex"
                           >
                             {aiStatus === "processing" ? (
                               <>
@@ -805,125 +780,244 @@ export function RimPreviewClient({ wheels }: Props) {
 
               {/* ── Image Panel (top on mobile, right on desktop) ─── */}
               <div className="order-1 flex min-h-0 flex-1 flex-col md:order-2">
-                <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1 sm:p-2 md:p-4">
-                  {aiStatus === "processing" ? (
-                    <div className="relative flex h-full w-full items-center justify-center">
-                      <img
-                        src={image.originalUrl}
-                        alt="Vehicle"
-                        className="h-full w-full object-contain opacity-25"
-                      />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4">
-                        <div className="relative">
-                          <Loader2 className="h-6 w-6 animate-spin text-brand-400 sm:h-8 sm:w-8" />
-                          <Sparkles className="absolute -right-1 -top-1 h-3 w-3 animate-pulse text-purple-400" />
-                        </div>
-                        <p className="text-xs font-semibold text-white sm:text-sm">
-                          AI is generating preview...
-                        </p>
-                        <p className="text-[10px] text-charcoal-500">
-                          ~5-10 seconds
-                        </p>
-                        <div className="h-1 w-28 overflow-hidden rounded-full bg-charcoal-800 sm:w-36">
-                          <motion.div
-                            className="h-full rounded-full bg-gradient-to-r from-brand-400 to-purple-500"
-                            initial={{ width: "0%" }}
-                            animate={{ width: "90%" }}
-                            transition={{ duration: 10, ease: "easeOut" }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ) : aiStatus === "error" ? (
-                    <div className="relative flex h-full w-full items-center justify-center">
-                      <img
-                        src={image.originalUrl}
-                        alt="Vehicle"
-                        className="h-full w-full object-contain opacity-25"
-                      />
-                      <div className="absolute flex flex-col items-center gap-1.5 p-3 text-center">
-                        <AlertCircle className="h-5 w-5 text-red-400" />
-                        <p className="text-xs font-semibold text-white">
-                          Preview failed
-                        </p>
-                        <p className="max-w-xs text-[11px] text-charcoal-500">
-                          {aiError ?? "Please try again"}
-                        </p>
-                        <button
-                          onClick={handleGenerate}
-                          className="mt-1 rounded-lg bg-charcoal-800 px-3 py-1.5 text-[11px] font-medium text-brand-400 transition-colors hover:bg-charcoal-700"
-                        >
-                          Retry
-                        </button>
-                      </div>
-                    </div>
-                  ) : aiStatus === "done" && aiResultUrl ? (
-                    <div className="relative flex h-full w-full flex-col">
-                      {/* Before/After toggle */}
-                      <div className="absolute left-1/2 top-2 z-20 flex -translate-x-1/2 overflow-hidden rounded-lg border border-charcoal-700/60 bg-[#080c14]/90 p-0.5 shadow-lg backdrop-blur-md">
-                        <button
-                          onClick={() => setView("before")}
-                          className={`rounded-md px-3 py-1 text-[11px] font-semibold transition-all duration-200 sm:px-4 sm:py-1.5 sm:text-xs ${
-                            view === "before"
-                              ? "bg-charcoal-700 text-white shadow-sm"
-                              : "text-charcoal-400 hover:text-charcoal-200"
-                          }`}
-                        >
-                          Before
-                        </button>
-                        <button
-                          onClick={() => setView("after")}
-                          className={`flex items-center gap-1 rounded-md px-3 py-1 text-[11px] font-semibold transition-all duration-200 sm:px-4 sm:py-1.5 sm:text-xs ${
-                            view === "after"
-                              ? "bg-brand-500/90 text-white shadow-sm"
-                              : "text-charcoal-400 hover:text-charcoal-200"
-                          }`}
-                        >
-                          <Sparkles className="h-3 w-3" />
-                          After
-                        </button>
-                      </div>
-                      <div className="relative h-full w-full">
+                <div className="relative min-h-0 flex-1 p-1.5 sm:p-2 md:p-5">
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 h-[50%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-400/[0.02] blur-3xl" />
+
+                  <div className="relative h-full w-full overflow-hidden rounded-xl bg-charcoal-900/40 ring-1 ring-charcoal-800/50">
+                    {!hasActiveService && aiStatus === "idle" && !aiResultUrl ? (
+                      <>
                         <img
                           src={image.originalUrl}
-                          alt="Before"
-                          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${
-                            view === "before" ? "opacity-100" : "opacity-0"
-                          }`}
-                          draggable={false}
+                          alt="Vehicle"
+                          className="absolute inset-0 h-full w-full object-contain"
                         />
-                        <img
-                          src={aiResultUrl}
-                          alt="After"
-                          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${
-                            view === "after" ? "opacity-100" : "opacity-0"
-                          }`}
-                          draggable={false}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="relative flex h-full w-full items-center justify-center">
-                      <img
-                        src={image.originalUrl}
-                        alt="Vehicle"
-                        className="h-full w-full object-contain"
-                      />
-                      {!activeService && (
-                        <div className="absolute inset-x-0 bottom-2 flex justify-center">
+                        <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
                           <span className="rounded-lg bg-[#080c14]/80 px-3 py-1.5 text-[11px] font-medium text-charcoal-400 backdrop-blur-sm">
                             Select a service to preview
                           </span>
                         </div>
-                      )}
-                    </div>
-                  )}
+                      </>
+                    ) : (
+                      <RimAIImageDisplay
+                        originalUrl={image.originalUrl}
+                        aiResultUrl={aiResultUrl}
+                        status={aiStatus}
+                        error={aiError}
+                        onRetry={handleGenerate}
+                      />
+                    )}
+                  </div>
                 </div>
+
+                {/* Bottom thumbnails */}
+                {(hasActiveService || aiResultUrl) && (
+                  <div className="flex shrink-0 items-center justify-center gap-2.5 border-t border-charcoal-800/30 px-3 py-2">
+                    {aiResultUrl && (
+                      <div className="relative overflow-hidden rounded-lg ring-2 ring-brand-400/50">
+                        <img
+                          src={aiResultUrl}
+                          alt="Preview"
+                          className="h-11 w-[72px] object-cover sm:h-12 sm:w-20"
+                        />
+                        <span className="absolute inset-x-0 bottom-0 bg-charcoal-900/80 py-px text-center text-[8px] font-bold uppercase tracking-wider text-brand-400 backdrop-blur-sm">
+                          {activeLabel}
+                        </span>
+                      </div>
+                    )}
+                    <div className="relative overflow-hidden rounded-lg ring-2 ring-charcoal-700/60">
+                      <img
+                        src={image.originalUrl}
+                        alt="Original"
+                        className="h-11 w-[72px] object-cover sm:h-12 sm:w-20"
+                      />
+                      <span className="absolute inset-x-0 bottom-0 bg-charcoal-900/80 py-px text-center text-[8px] font-bold uppercase tracking-wider text-charcoal-500 backdrop-blur-sm">
+                        Original
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile: fixed bottom bar for generate button — always visible */}
+      {image && activeService !== null && canGenerate && (
+        <div className="shrink-0 border-t border-charcoal-800/40 bg-[#0b0f18] px-3 pb-[env(safe-area-inset-bottom,8px)] pt-2 md:hidden">
+          <button
+            onClick={handleGenerate}
+            disabled={aiStatus === "processing"}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-500 to-purple-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:from-brand-400 hover:to-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {aiStatus === "processing" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                Generate Preview
+              </>
+            )}
+          </button>
+          {aiResultUrl && (
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={handleDownload}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-charcoal-700/60 bg-charcoal-800/50 px-3 py-2 text-[11px] font-semibold text-charcoal-300 transition-all hover:bg-charcoal-700 hover:text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </button>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white transition-all hover:bg-emerald-500"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Enquire
+              </a>
+            </div>
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+// ─── AI Image Display ───────────────────────────────────────────────────────
+
+interface RimAIImageDisplayProps {
+  originalUrl: string;
+  aiResultUrl: string | null;
+  status: ProcessingStatus;
+  error: string | null;
+  onRetry: () => void;
+}
+
+function RimAIImageDisplay({
+  originalUrl,
+  aiResultUrl,
+  status,
+  error,
+  onRetry,
+}: RimAIImageDisplayProps) {
+  const [view, setView] = useState<"after" | "before">("after");
+
+  if (status === "processing") {
+    return (
+      <div className="relative h-full w-full">
+        <img
+          src={originalUrl}
+          alt="Vehicle"
+          className="absolute inset-0 h-full w-full object-contain opacity-25"
+        />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <div className="relative">
+            <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
+            <Sparkles className="absolute -right-1 -top-1 h-3.5 w-3.5 animate-pulse text-purple-400" />
+          </div>
+          <p className="text-sm font-semibold text-white">
+            AI is generating preview...
+          </p>
+          <p className="text-[11px] text-charcoal-500">~5-10 seconds</p>
+          <div className="h-1 w-36 overflow-hidden rounded-full bg-charcoal-800">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-brand-400 to-purple-500"
+              initial={{ width: "0%" }}
+              animate={{ width: "90%" }}
+              transition={{ duration: 10, ease: "easeOut" }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="relative h-full w-full">
+        <img
+          src={originalUrl}
+          alt="Vehicle"
+          className="absolute inset-0 h-full w-full object-contain opacity-25"
+        />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
+          <AlertCircle className="h-6 w-6 text-red-400" />
+          <p className="text-sm font-semibold text-white">Preview failed</p>
+          <p className="max-w-xs text-xs text-charcoal-500">
+            {error ?? "Please try again"}
+          </p>
+          <button
+            onClick={onRetry}
+            className="mt-1 rounded-lg bg-charcoal-800 px-3 py-1.5 text-[11px] font-medium text-brand-400 transition-colors hover:bg-charcoal-700"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "done" && aiResultUrl) {
+    return (
+      <div className="relative h-full w-full">
+        {/* Before/After toggle */}
+        <div className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 overflow-hidden rounded-lg border border-charcoal-700/60 bg-[#080c14]/90 p-0.5 shadow-lg backdrop-blur-md">
+          <button
+            onClick={() => setView("before")}
+            className={`relative rounded-md px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
+              view === "before"
+                ? "bg-charcoal-700 text-white shadow-sm"
+                : "text-charcoal-400 hover:text-charcoal-200"
+            }`}
+          >
+            Before
+          </button>
+          <button
+            onClick={() => setView("after")}
+            className={`relative flex items-center gap-1 rounded-md px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
+              view === "after"
+                ? "bg-brand-500/90 text-white shadow-sm"
+                : "text-charcoal-400 hover:text-charcoal-200"
+            }`}
+          >
+            <Sparkles className="h-3 w-3" />
+            After
+          </button>
+        </div>
+
+        {/* Image display with crossfade */}
+        <div className="relative h-full w-full">
+          <img
+            src={originalUrl}
+            alt="Before"
+            className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${
+              view === "before" ? "opacity-100" : "opacity-0"
+            }`}
+            draggable={false}
+          />
+          <img
+            src={aiResultUrl}
+            alt="After"
+            className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${
+              view === "after" ? "opacity-100" : "opacity-0"
+            }`}
+            draggable={false}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={originalUrl}
+      alt="Vehicle"
+      className="absolute inset-0 h-full w-full object-contain"
+    />
   );
 }
