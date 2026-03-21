@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd, ProductListJsonLd } from "@/components/seo/JsonLd";
 import { VelocityForgedClient } from "./VelocityForgedClient";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { ALL_WHEELS_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
@@ -6,9 +7,37 @@ import { urlFor } from "@/sanity/lib/image";
 import type { SanityWheelProduct, SanitySiteSettings } from "@/sanity/lib/types";
 
 export const metadata: Metadata = {
-  title: "Velocity Forged Wheels Nairobi | Ultra Shine Auto",
+  title: "Forged Wheels Kenya | Velocity Forged Premium Wheels",
   description:
-    "Exclusive distributor of Velocity Forged performance wheels in East Africa. Aerospace-grade aluminum, precision CNC-machined, custom finishes. Available at Ultra Shine Auto, Nairobi.",
+    "Exclusive distributor of Velocity Forged performance wheels in East Africa. Aerospace-grade aluminum, CNC-machined, custom finishes. Shop at Ultra Shine Auto Nairobi!",
+  keywords: [
+    "forged wheels Kenya",
+    "premium car wheels Nairobi",
+    "aftermarket wheels East Africa",
+    "Velocity Forged wheels",
+    "CNC machined wheels Kenya",
+    "performance wheels Nairobi",
+    "custom car wheels Kenya",
+    "aerospace aluminum wheels",
+    "bespoke wheels Nairobi",
+    "luxury car wheels East Africa",
+  ],
+  alternates: {
+    canonical: "https://ultrashineauto.co.ke/velocity-forged",
+  },
+  openGraph: {
+    title: "Velocity Forged Premium Wheels | Ultra Shine Auto Nairobi",
+    description: "Exclusive distributor of Velocity Forged performance wheels in East Africa. Aerospace-grade aluminum, custom finishes.",
+    url: "https://ultrashineauto.co.ke/velocity-forged",
+    type: "website",
+    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Velocity Forged premium wheels at Ultra Shine Auto" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Velocity Forged Wheels | Ultra Shine Auto Nairobi",
+    description: "Exclusive distributor of Velocity Forged performance wheels in East Africa.",
+    images: ["/images/og/og-image.jpg"],
+  },
 };
 
 export default async function VelocityForgedPage() {
@@ -25,5 +54,18 @@ export default async function VelocityForgedPage() {
     urlFor(img).width(800).height(600).url()
   ) ?? [];
 
-  return <VelocityForgedClient wheels={wheels ?? []} heroImageUrl={heroImageUrl} galleryImageUrls={galleryImageUrls} />;
+  // Build JSON-LD product items
+  const productJsonLdItems = (wheels ?? []).map((w) => ({
+    name: w.model,
+    description: w.description,
+    image: w.image ? urlFor(w.image).width(600).height(400).url() : undefined,
+  }));
+
+  return (
+    <>
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Velocity Forged", href: "/velocity-forged" }]} />
+      {productJsonLdItems.length > 0 && <ProductListJsonLd products={productJsonLdItems} />}
+      <VelocityForgedClient wheels={wheels ?? []} heroImageUrl={heroImageUrl} galleryImageUrls={galleryImageUrls} />
+    </>
+  );
 }

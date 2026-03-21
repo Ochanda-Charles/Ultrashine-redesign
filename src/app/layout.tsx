@@ -35,21 +35,62 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: {
     default:
-      "Ultra Shine Auto | Premium Car Wrapping, Detailing & Ceramic Coating in Nairobi",
+      "Best Auto Detailing Nairobi | Premium Car Care | Ultra Shine Auto",
     template: "%s | Ultra Shine Auto",
   },
   description:
-    "East Africa's premier auto detailing studio. Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
+    "East Africa's premier auto detailing garage. Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya. Book today!",
+  keywords: [
+    "best auto detailing Nairobi",
+    "car detailing Kenya",
+    "premium auto detailing garage",
+    "professional car care Nairobi",
+    "car wrapping Nairobi",
+    "ceramic coating Kenya",
+    "paint protection film Nairobi",
+    "custom car builds Nairobi",
+    "auto body protection Kenya",
+    "Ultra Shine Auto",
+  ],
   metadataBase: new URL("https://ultrashineauto.co.ke"),
+  alternates: {
+    canonical: "https://ultrashineauto.co.ke",
+  },
   openGraph: {
     title:
-      "Ultra Shine Auto | Premium Car Wrapping, Detailing & Ceramic Coating in Nairobi",
+      "Best Auto Detailing Nairobi | Premium Car Care | Ultra Shine Auto",
     description:
-      "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi.",
+      "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
     url: "https://ultrashineauto.co.ke",
     siteName: "Ultra Shine Auto",
     locale: "en_KE",
     type: "website",
+    images: [
+      {
+        url: "/images/og/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Ultra Shine Auto — Premium Auto Detailing in Nairobi, Kenya",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Best Auto Detailing Nairobi | Ultra Shine Auto",
+    description:
+      "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
+    images: ["/images/og/og-image.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
@@ -69,6 +110,10 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://cdn.sanity.io" />
+        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+      </head>
       <body
         className={`${manrope.variable} ${inter.variable} ${jetbrainsMono.variable} grain-overlay antialiased`}
         suppressHydrationWarning

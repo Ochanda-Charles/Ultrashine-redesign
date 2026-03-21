@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -9,9 +11,35 @@ import type { SanityBuild } from "@/sanity/lib/types";
 import { BuildsShowcase } from "@/components/sections/builds/BuildsShowcase";
 
 export const metadata: Metadata = {
-  title: "Signature Builds | Performance Transformations by Ultra Shine Auto",
+  title: "Custom Car Builds Nairobi | Performance Transformations",
   description:
-    "Explore Ultra Shine Auto's signature performance builds and transformations. From full engine builds to complete detailing overhauls in Nairobi.",
+    "Explore signature performance builds & vehicle modifications by Ultra Shine Auto Nairobi. From engine builds to complete overhauls across East Africa. View our work!",
+  keywords: [
+    "custom car builds Nairobi",
+    "vehicle modification Kenya",
+    "performance car builds East Africa",
+    "car transformation Nairobi",
+    "engine builds Kenya",
+    "signature builds Ultra Shine",
+    "auto performance upgrades Nairobi",
+    "vehicle overhaul Kenya",
+  ],
+  alternates: {
+    canonical: "https://ultrashineauto.co.ke/builds",
+  },
+  openGraph: {
+    title: "Custom Car Builds Nairobi | Ultra Shine Auto",
+    description: "Explore signature performance builds and vehicle modifications by Ultra Shine Auto in Nairobi, Kenya.",
+    url: "https://ultrashineauto.co.ke/builds",
+    type: "website",
+    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Custom car builds by Ultra Shine Auto Nairobi" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Custom Car Builds Nairobi | Ultra Shine Auto",
+    description: "Signature performance builds and vehicle modifications in Nairobi, Kenya.",
+    images: ["/images/og/og-image.jpg"],
+  },
 };
 
 interface GridCard {
@@ -75,6 +103,8 @@ export default async function BuildsPage() {
 
   return (
     <main>
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Builds", href: "/builds" }]} />
+      <Breadcrumbs items={[{ label: "Builds", href: "/builds" }]} />
       {/* Full-screen immersive carousel */}
       <BuildsShowcase builds={carouselBuilds} />
 
