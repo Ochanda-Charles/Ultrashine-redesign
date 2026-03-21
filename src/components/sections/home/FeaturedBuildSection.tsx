@@ -87,7 +87,7 @@ export function FeaturedBuildSection({ build }: Props) {
           <div ref={imageRef} className="will-change-transform">
             <Image
               src={imageSrc}
-              alt={title}
+              alt={`${title} — signature build by Ultra Shine Auto Nairobi`}
               width={700}
               height={500}
               className="h-[300px] w-full object-cover sm:h-[400px] lg:h-[520px]"
@@ -122,7 +122,7 @@ export function FeaturedBuildSection({ build }: Props) {
               href={`/builds/${slug}`}
               className={`${buttonStyles({ variant: "outline", size: "lg" })} group`}
             >
-              Explore Build
+              Explore This Build Story
               <span className="inline-block transition-transform group-hover:translate-x-1">
                 &rarr;
               </span>

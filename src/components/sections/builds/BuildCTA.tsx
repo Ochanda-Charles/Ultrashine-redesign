@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { MessageCircle, Instagram, Phone } from "lucide-react";
 import { buttonStyles } from "@/components/ui/Button";
 import {
@@ -103,6 +104,28 @@ export function BuildCTA() {
             <Instagram className="h-5 w-5" />
             @ultrashineauto
           </motion.a>
+        </motion.div>
+
+        {/* Internal links */}
+        <motion.div
+          variants={fadeInUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
+          transition={{ ...smoothTransition, delay: 0.3 }}
+          className="mt-8 flex flex-wrap justify-center gap-3"
+        >
+          <Link href="/services" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+            Explore Our Services
+          </Link>
+          <span className="text-charcoal-600">|</span>
+          <Link href="/gallery" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+            View Detailing Gallery
+          </Link>
+          <span className="text-charcoal-600">|</span>
+          <Link href="/velocity-forged" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+            Shop Velocity Forged Wheels
+          </Link>
         </motion.div>
       </div>
     </section>
