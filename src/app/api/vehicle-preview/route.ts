@@ -4,9 +4,23 @@ import { ipLimiter, globalLimiter } from "@/lib/rate-limit";
 
 // ─── Google Gemini Vehicle Preview API ──────────────────────────────────────
 // Single-step pipeline: send car image + instruction → receive edited image.
-// All 9 services are AI-powered via Gemini 2.0 Flash.
+// Mixed-model strategy: standard (2.5 Flash) for simple edits, premium (3.1 Flash) for complex ones.
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY ?? "");
+
+// ─── Model Tier Configuration ────────────────────────────────────────────────
+// Standard: fast & cheap for simple edits (color swaps, tints, blackouts)
+// Premium:  higher quality for nuanced/multi-image edits (rim-swap, combo, subtle finishes)
+
+const STANDARD_MODEL = "gemini-2.5-flash-image";
+const PREMIUM_MODEL = "gemini-3.1-flash-image-preview";
+
+const PREMIUM_SERVICES = new Set([
+  "rim-swap",        // multi-image reference matching
+  "ceramic-coating", // subtle gloss/reflection enhancement
+  "paint-correction",// precise imperfection removal
+  "ppf",             // barely-visible protective film
+]);
 
 // ─── Color Name Mapping ──────────────────────────────────────────────────────
 
@@ -139,10 +153,11 @@ function buildPrompt(
 async function editImageWithGemini(
   imageBase64: string,
   prompt: string,
-  referenceImageBase64?: string
+  referenceImageBase64?: string,
+  modelId: string = STANDARD_MODEL
 ): Promise<string> {
   const model = genAI.getGenerativeModel({
-    model: "gemini-3.1-flash-image-preview",
+    model: modelId,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     generationConfig: {
       responseModalities: ["TEXT", "IMAGE"],
@@ -356,8 +371,8 @@ export async function POST(request: NextRequest) {
 
       const prompt = buildComboPrompt(sanitisedServices);
       const serviceNames = services.map((s) => s.service).join(", ");
-      console.log(`[vehicle-preview] Processing combo [${serviceNames}] via Gemini...`);
-      const resultUrl = await editImageWithGemini(image, prompt);
+      console.log(`[vehicle-preview] Processing combo [${serviceNames}] via ${PREMIUM_MODEL}...`);
+      const resultUrl = await editImageWithGemini(image, prompt, undefined, PREMIUM_MODEL);
       console.log(`[vehicle-preview] Combo complete`);
 
       return NextResponse.json({ url: resultUrl });
@@ -437,11 +452,13 @@ export async function POST(request: NextRequest) {
       safeWheelDescription
     );
 
-    console.log(`[vehicle-preview] Processing ${service} via Gemini...`);
+    const modelId = PREMIUM_SERVICES.has(service) ? PREMIUM_MODEL : STANDARD_MODEL;
+    console.log(`[vehicle-preview] Processing ${service} via ${modelId}...`);
     const resultUrl = await editImageWithGemini(
       image,
       prompt,
-      service === "rim-swap" ? wheelImageBase64 : undefined
+      service === "rim-swap" ? wheelImageBase64 : undefined,
+      modelId
     );
     console.log(`[vehicle-preview] ${service} complete`);
 
