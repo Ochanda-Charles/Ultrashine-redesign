@@ -35,7 +35,7 @@ export function BlogClient({ posts }: Props) {
   return (
     <>
       {/* Hero */}
-      <section className="pb-8 pt-28 sm:pb-12 sm:pt-32 lg:pt-40">
+      <section className="pb-8 pt-8 sm:pb-12 sm:pt-12">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <motion.span
             variants={fadeInUp}

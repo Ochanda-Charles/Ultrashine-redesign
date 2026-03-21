@@ -37,7 +37,7 @@ export function SectionHeading({
       </h2>
       {subtitle && (
         <p
-          className={`mt-4 max-w-2xl text-lg text-charcoal-300 ${
+          className={`mt-4 max-w-2xl text-base text-charcoal-300 sm:text-lg ${
             centered ? "mx-auto" : ""
           }`}
         >

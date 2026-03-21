@@ -93,7 +93,7 @@ export function ServicesList({ services }: Props) {
 
                   {/* Features */}
                   {service.features?.length > 0 && (
-                    <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <ul className="mt-6 grid grid-cols-1 gap-2 lg:grid-cols-2">
                       {service.features.map((feature) => (
                         <li
                           key={feature}
@@ -112,10 +112,10 @@ export function ServicesList({ services }: Props) {
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={buttonStyles({ variant: "whatsapp", size: "md" })}
+                      className={`${buttonStyles({ variant: "whatsapp", size: "md" })} w-full text-center sm:w-auto`}
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      Get a {service.title} Quote
+                      <MessageCircle className="h-4 w-4 shrink-0" />
+                      Get a Quote
                     </a>
                   </div>
                 </div>

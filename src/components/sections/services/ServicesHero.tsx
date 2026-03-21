@@ -77,7 +77,7 @@ export function ServicesHero({ label, title, description, imageUrl }: ServicesHe
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.7 }}
-          className="mx-auto mt-6 max-w-2xl text-lg text-charcoal-300"
+          className="mx-auto mt-6 max-w-2xl text-base text-charcoal-300 sm:text-lg"
         >
           {heroDescription}
         </motion.p>

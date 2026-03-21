@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { MessageCircle, Instagram, Phone } from "lucide-react";
-import { buttonStyles } from "@/components/ui/Button";
 import {
   fadeInUp,
   staggerContainer,
@@ -77,7 +76,7 @@ export function BuildCTA() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonStyles({ variant: "whatsapp", size: "lg" })}
+            className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-whatsapp/20 transition-colors hover:bg-whatsapp-dark"
           >
             <MessageCircle className="h-5 w-5" />
             Chat on WhatsApp
@@ -87,7 +86,7 @@ export function BuildCTA() {
             variants={staggerItem}
             transition={smoothTransition}
             href={`tel:${PHONE.replace(/\s/g, "")}`}
-            className={buttonStyles({ variant: "outline", size: "lg" })}
+            className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
           >
             <Phone className="h-5 w-5" />
             Call Us
@@ -99,7 +98,7 @@ export function BuildCTA() {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonStyles({ variant: "ghost", size: "lg" })}
+            className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
           >
             <Instagram className="h-5 w-5" />
             @ultrashineauto
@@ -113,17 +112,24 @@ export function BuildCTA() {
           whileInView="visible"
           viewport={viewportOnce}
           transition={{ ...smoothTransition, delay: 0.3 }}
-          className="mt-8 flex flex-wrap justify-center gap-3"
+          className="mt-8 flex flex-wrap justify-center gap-4"
         >
-          <Link href="/services" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
+          >
             Explore Our Services
           </Link>
-          <span className="text-charcoal-600">|</span>
-          <Link href="/gallery" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+          <Link
+            href="/gallery"
+            className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
+          >
             View Detailing Gallery
           </Link>
-          <span className="text-charcoal-600">|</span>
-          <Link href="/velocity-forged" className="text-sm text-charcoal-400 transition-colors hover:text-brand-400">
+          <Link
+            href="/velocity-forged"
+            className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
+          >
             Shop Velocity Forged Wheels
           </Link>
         </motion.div>

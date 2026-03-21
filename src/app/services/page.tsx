@@ -95,17 +95,17 @@ export default async function ServicesPage() {
       <section className="border-t border-charcoal-700/50 py-16">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">See Our Work in Action</h2>
-          <p className="mx-auto mt-3 max-w-xl text-charcoal-300">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-charcoal-300 sm:text-base">
             Browse real results from our Nairobi workshop — ceramic coatings, PPF installs, full wraps, and signature performance builds.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/gallery" className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-400">
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
+            <Link href="/gallery" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500 sm:w-auto">
               View Detailing Gallery
             </Link>
-            <Link href="/builds" className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-brand-500/30 hover:text-brand-400">
+            <Link href="/builds" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500 sm:w-auto">
               Explore Signature Builds
             </Link>
-            <Link href="/velocity-forged" className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-brand-500/30 hover:text-brand-400">
+            <Link href="/velocity-forged" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500 sm:w-auto">
               Shop Forged Wheels
             </Link>
           </div>

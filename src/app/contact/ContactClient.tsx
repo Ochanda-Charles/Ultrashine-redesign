@@ -101,7 +101,7 @@ export default function ContactClient({
   return (
     <main>
       {/* Hero */}
-      <section className="relative overflow-hidden pb-8 pt-28 sm:pb-12 sm:pt-32 lg:pt-40">
+      <section className="relative overflow-hidden pb-8 pt-8 sm:pb-12 sm:pt-12">
         {heroImageUrl && (
           <>
             <div

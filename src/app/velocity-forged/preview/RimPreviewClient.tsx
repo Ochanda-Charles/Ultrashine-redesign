@@ -22,6 +22,7 @@ import {
   SunDim,
   Eclipse,
   Check,
+  Cog,
 } from "lucide-react";
 import Link from "next/link";
 import { ImageUploader } from "@/components/features/VehiclePreview/ImageUploader";
@@ -115,7 +116,7 @@ const SERVICES: ServiceOption[] = [
     id: "paint-correction",
     label: "Paint Correction",
     subtitle: "Swirl & scratch removal",
-    icon: <Sparkles className="h-5 w-5" />,
+    icon: <Zap className="h-5 w-5" />,
     category: "Protection",
     defaultParams: { intensity: 50 },
   },
@@ -628,7 +629,7 @@ export function RimPreviewClient({ wheels }: Props) {
                               className="group flex flex-col items-center gap-1 rounded-xl bg-charcoal-800/30 px-1.5 py-2 ring-1 ring-brand-400/20 transition-all active:scale-95"
                             >
                               <div className="flex shrink-0 items-center justify-center rounded-lg bg-brand-400/10 p-1.5 text-brand-400">
-                                <Sparkles className="h-5 w-5" />
+                                <Cog className="h-5 w-5" />
                               </div>
                               <span className="text-center text-[10px] font-medium leading-tight text-brand-400">
                                 VF Wheels
@@ -683,7 +684,7 @@ export function RimPreviewClient({ wheels }: Props) {
                                     className="group flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all duration-200 bg-charcoal-800/30 hover:bg-charcoal-800/60"
                                   >
                                     <div className="flex shrink-0 items-center justify-center rounded-lg bg-charcoal-700/50 p-2 text-charcoal-500 group-hover:text-charcoal-300">
-                                      <Sparkles className="h-5 w-5" />
+                                      <Cog className="h-5 w-5" />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                       <div className="flex items-center gap-1.5">
@@ -728,7 +729,7 @@ export function RimPreviewClient({ wheels }: Props) {
                         <div className="flex items-center gap-3 rounded-xl bg-charcoal-800/50 px-3 py-2 md:px-3.5 md:py-2.5">
                           <div className="rounded-lg bg-brand-400/15 p-1.5 text-brand-400 md:p-2">
                             {activeService === "rim-swap" ? (
-                              <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
+                              <Cog className="h-4 w-4 md:h-5 md:w-5" />
                             ) : (
                               activeServiceObj?.icon
                             )}

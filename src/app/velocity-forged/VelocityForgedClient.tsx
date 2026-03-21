@@ -60,92 +60,93 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
   return (
     <main>
       {/* Hero */}
-      <section className="relative flex min-h-[40vh] items-center justify-center overflow-hidden sm:min-h-[50vh] md:min-h-[60vh] lg:min-h-[70vh]">
+      <section className="relative min-h-[60vh] overflow-hidden sm:min-h-[70vh] md:min-h-[75vh]">
         {heroImageUrl ? (
-          <>
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${heroImageUrl}')` }}
-            />
-            <div className="absolute inset-0 bg-charcoal-900/70" />
-          </>
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url('${heroImageUrl}')` }}
+          />
         ) : (
-          <>
-            <div className="absolute inset-0 bg-gradient-to-b from-charcoal-900 via-charcoal-800 to-charcoal-900" />
-            <div className="absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/5 blur-3xl" />
-          </>
+          <div className="absolute inset-0 bg-gradient-to-b from-charcoal-900 via-charcoal-800 to-charcoal-900" />
         )}
 
-        <div className="relative z-10 mx-auto max-w-4xl px-4 pt-12 text-center sm:px-6 sm:pt-16 lg:pt-20">
-          <motion.div
-            variants={fadeIn}
-            initial="hidden"
-            animate="visible"
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="mb-6"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-400 backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-              Exclusive Partner
-            </span>
-          </motion.div>
+        {/* Gradient overlays — fade into page background */}
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900 via-charcoal-900/60 to-charcoal-900/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-charcoal-900/50 via-transparent to-transparent" />
 
-          <motion.h1
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-            transition={slowTransition}
-            className="font-display text-4xl font-bold text-white sm:text-5xl md:text-6xl lg:text-7xl"
-          >
-            Velocity <span className="text-brand-400">Forged</span>
-          </motion.h1>
-
-          <motion.p
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-            transition={{ ...smoothTransition, delay: 0.3 }}
-            className="mx-auto mt-4 max-w-2xl text-lg text-charcoal-200 lg:text-xl"
-          >
-            World-Class Premium Bespoke Performance Wheels
-          </motion.p>
-
-          <motion.p
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-            transition={{ ...smoothTransition, delay: 0.4 }}
-            className="mx-auto mt-3 max-w-xl text-charcoal-400"
-          >
-            Forged from aerospace-grade aluminum, precision-machined to
-            tolerances of 0.01mm, and finished by hand. Available exclusively
-            through Ultrashine Auto in East Africa.
-          </motion.p>
-
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-            transition={{ ...smoothTransition, delay: 0.5 }}
-            className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
-          >
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonStyles({ variant: "primary", size: "lg" })}
+        {/* Content — centered */}
+        <div className="relative z-10 flex h-full min-h-[inherit] flex-col items-center justify-center px-4 py-20 sm:px-6 sm:py-24 lg:py-28">
+          <div className="mx-auto w-full max-w-4xl text-center">
+            <motion.div
+              variants={fadeIn}
+              initial="hidden"
+              animate="visible"
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="mb-6"
             >
-              <MessageCircle className="mr-2 h-5 w-5" />
-              Order Now
-            </a>
-            <Link
-              href="/velocity-forged/preview"
-              className="flex items-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-6 py-3 text-sm font-bold text-purple-300 backdrop-blur-sm transition-all hover:border-purple-400/50 hover:bg-purple-500/20 hover:text-white sm:text-base"
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-400 backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
+                Exclusive Partner
+              </span>
+            </motion.div>
+
+            <motion.h1
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              transition={slowTransition}
+              className="font-display text-4xl font-bold text-white sm:text-5xl md:text-6xl lg:text-7xl"
             >
-              <Sparkles className="h-5 w-5" />
-              Preview on Your Car
-            </Link>
-          </motion.div>
+              Velocity <span className="text-brand-400">Forged</span>
+            </motion.h1>
+
+            <motion.p
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ ...smoothTransition, delay: 0.3 }}
+              className="mx-auto mt-4 max-w-2xl text-lg text-charcoal-200 lg:text-xl"
+            >
+              World-Class Premium Bespoke Performance Wheels
+            </motion.p>
+
+            <motion.p
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ ...smoothTransition, delay: 0.4 }}
+              className="mx-auto mt-3 max-w-xl text-charcoal-300"
+            >
+              Forged from aerospace-grade aluminum, precision-machined to
+              tolerances of 0.01mm, and finished by hand. Available exclusively
+              through Ultrashine Auto in East Africa.
+            </motion.p>
+
+            <motion.div
+              variants={fadeInUp}
+              initial="hidden"
+              animate="visible"
+              transition={{ ...smoothTransition, delay: 0.5 }}
+              className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
+            >
+              <Link
+                href="/velocity-forged/preview"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-brand-500 hover:border-brand-500 sm:text-base"
+              >
+                <Sparkles className="h-5 w-5" />
+                Preview on Your Car
+              </Link>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-brand-500 hover:border-brand-500 sm:text-base"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Order Now
+              </a>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -244,41 +245,68 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
       </section>
 
       {/* Preview CTA */}
-      <section className="relative flex min-h-[60vh] items-center justify-center overflow-hidden border-y border-charcoal-800/40 bg-gradient-to-br from-[#0b0f18] via-[#12162a] to-[#0b0f18] py-20 sm:min-h-[65vh] sm:py-28 lg:py-36">
-        {/* Background glow */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-600/10 blur-[120px]" />
-          <div className="absolute left-1/3 top-1/3 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/8 blur-[100px]" />
-        </div>
+      <section className="border-t border-charcoal-700/50 py-20 sm:py-24 lg:py-32">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <motion.div
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            transition={smoothTransition}
+            className="mx-auto mb-8 h-px w-16 bg-gradient-to-r from-transparent via-brand-400 to-transparent"
+          />
 
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          transition={smoothTransition}
-          className="relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 text-center sm:gap-8 sm:px-6"
-        >
-          <div className="flex items-center gap-2.5 rounded-full border border-purple-500/20 bg-purple-500/10 px-4 py-2">
-            <Sparkles className="h-5 w-5 text-purple-400" />
-            <span className="text-sm font-semibold uppercase tracking-widest text-purple-400">
-              AI-Powered Preview
-            </span>
-          </div>
-          <h3 className="font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl lg:text-6xl">
-            See Them on <span className="bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent">Your Car</span>
-          </h3>
-          <p className="max-w-2xl text-base leading-relaxed text-charcoal-300 sm:text-lg md:text-xl">
-            Upload a photo of your vehicle and let AI show you exactly how our Velocity Forged wheels will look — before you commit.
-          </p>
-          <Link
-            href="/velocity-forged/preview"
-            className="mt-2 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-500 to-purple-600 px-8 py-4 text-base font-bold text-white shadow-2xl shadow-purple-500/20 transition-all hover:scale-105 hover:from-brand-400 hover:to-purple-500 sm:px-10 sm:py-5 sm:text-lg"
+          <motion.span
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            transition={smoothTransition}
+            className="mb-4 inline-block text-sm font-semibold uppercase tracking-widest text-brand-400"
           >
-            <Sparkles className="h-5 w-5" />
-            Preview Wheels on Your Car
-          </Link>
-        </motion.div>
+            AI-Powered Preview
+          </motion.span>
+
+          <motion.h3
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            transition={{ ...smoothTransition, delay: 0.1 }}
+            className="font-display text-3xl font-bold text-white sm:text-4xl md:text-5xl"
+          >
+            See Them on <span className="text-brand-400">Your Car</span>
+          </motion.h3>
+
+          <motion.p
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            transition={{ ...smoothTransition, delay: 0.2 }}
+            className="mx-auto mt-4 max-w-xl text-lg text-charcoal-300"
+          >
+            Upload a photo of your vehicle and let AI show you exactly how our
+            Velocity Forged wheels will look — before you commit.
+          </motion.p>
+
+          <motion.div
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            transition={{ ...smoothTransition, delay: 0.3 }}
+            className="mt-10"
+          >
+            <Link
+              href="/velocity-forged/preview"
+              className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
+            >
+              <Sparkles className="h-5 w-5" />
+              Preview Wheels on Your Car
+            </Link>
+          </motion.div>
+        </div>
       </section>
 
       {/* Engineering Section */}

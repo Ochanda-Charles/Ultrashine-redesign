@@ -44,3 +44,4 @@ next-env.d.ts
 .claude/
 claude-progress.txt
 CLAUDE.md
+.gstack/

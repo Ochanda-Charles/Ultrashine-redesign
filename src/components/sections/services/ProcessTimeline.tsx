@@ -90,7 +90,7 @@ export function ProcessTimeline({ steps: cmsSteps, sectionLabel, sectionTitle, s
           </div>
 
           {/* Connecting line — vertical on mobile/tablet */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 bg-charcoal-700 sm:left-1/4 lg:hidden" />
+          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 bg-charcoal-700 lg:hidden" />
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
             {steps.map((step, i) => (

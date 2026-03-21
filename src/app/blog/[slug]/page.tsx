@@ -150,7 +150,7 @@ export default async function BlogPostPage({ params }: Props) {
             </Link>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-brand-500/30 hover:text-brand-400"
+              className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
             >
               Browse Our Services
             </Link>
@@ -161,13 +161,13 @@ export default async function BlogPostPage({ params }: Props) {
         <nav aria-label="Related pages" className="mt-12 border-t border-charcoal-700 pt-8">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-charcoal-400">Explore More</h2>
           <div className="flex flex-wrap gap-3">
-            <Link href="/gallery" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+            <Link href="/gallery" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:bg-brand-500 hover:border-brand-500">
               View Our Gallery
             </Link>
-            <Link href="/builds" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+            <Link href="/builds" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:bg-brand-500 hover:border-brand-500">
               Signature Builds
             </Link>
-            <Link href="/velocity-forged" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+            <Link href="/velocity-forged" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:bg-brand-500 hover:border-brand-500">
               Velocity Forged Wheels
             </Link>
           </div>
