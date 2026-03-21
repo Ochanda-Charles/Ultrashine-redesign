@@ -14,6 +14,7 @@ import { BuildGallery } from "@/components/sections/builds/BuildGallery";
 import { BuildCTA } from "@/components/sections/builds/BuildCTA";
 import { BuildFeaturedVideo } from "@/components/sections/builds/BuildFeaturedVideo";
 import type { SanityBuild } from "@/sanity/lib/types";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = build.subtitle ?? `A signature custom car build by Ultra Shine Auto, Nairobi.`;
   const imageUrl = build.heroImage
     ? urlFor(build.heroImage).width(1200).height(630).url()
-    : "/images/og/og-image.jpg";
+    : DEFAULT_OG_IMAGE;
   return {
     title,
     description,

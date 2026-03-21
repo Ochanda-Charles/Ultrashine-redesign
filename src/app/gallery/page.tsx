@@ -5,6 +5,7 @@ import { sanityFetch } from "@/sanity/lib/fetch";
 import { ALL_GALLERY_QUERY, ALL_TESTIMONIALS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityGalleryItem, SanityTestimonial } from "@/sanity/lib/types";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Car Detailing Results Nairobi | Before & After Gallery",
@@ -28,13 +29,13 @@ export const metadata: Metadata = {
     description: "Browse our portfolio of premium car wraps, ceramic coatings, PPF installations, and custom builds in Nairobi.",
     url: "https://ultrashineauto.co.ke/gallery",
     type: "website",
-    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Car detailing gallery at Ultra Shine Auto Nairobi" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Car detailing gallery at Ultra Shine Auto Nairobi" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Car Detailing Results Nairobi | Ultra Shine Auto",
     description: "Browse stunning before-and-after photos of car wraps, ceramic coatings & more.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

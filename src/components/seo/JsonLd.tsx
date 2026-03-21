@@ -1,3 +1,5 @@
+import { BASE_URL } from "@/lib/constants";
+
 interface JsonLdProps {
   data: Record<string, unknown>;
 }
@@ -18,8 +20,8 @@ export function OrganizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Ultra Shine Auto",
-    url: "https://ultrashineauto.co.ke",
-    logo: "https://ultrashineauto.co.ke/ultrashine_auto_logo.png",
+    url: BASE_URL,
+    logo: `${BASE_URL}/ultrashine_auto_logo.png`,
     description:
       "East Africa's premier auto detailing garage. Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
     contactPoint: {
@@ -48,8 +50,8 @@ export function LocalBusinessJsonLd() {
     "@context": "https://schema.org",
     "@type": "AutoRepair",
     name: "Ultra Shine Auto",
-    image: "https://ultrashineauto.co.ke/ultrashine_auto_logo.png",
-    url: "https://ultrashineauto.co.ke",
+    image: `${BASE_URL}/ultrashine_auto_logo.png`,
+    url: BASE_URL,
     telephone: "+254748706420",
     email: "info@ultrashineauto.co.ke",
     priceRange: "$$",
@@ -102,7 +104,7 @@ export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `https://ultrashineauto.co.ke${item.href}`,
+      item: `${BASE_URL}${item.href}`,
     })),
   };
   return <JsonLd data={data} />;
@@ -130,7 +132,7 @@ export function ServicesJsonLd({ services }: { services: ServiceJsonLdItem[] }) 
         provider: {
           "@type": "AutoRepair",
           name: "Ultra Shine Auto",
-          url: "https://ultrashineauto.co.ke",
+          url: BASE_URL,
         },
         areaServed: {
           "@type": "City",
@@ -156,7 +158,7 @@ export function ImageGalleryJsonLd({ images }: { images: GalleryImage[] }) {
     "@type": "ImageGallery",
     name: "Ultra Shine Auto Portfolio",
     description: "Car detailing results and vehicle transformations by Ultra Shine Auto in Nairobi, Kenya.",
-    url: "https://ultrashineauto.co.ke/gallery",
+    url: `${BASE_URL}/gallery`,
     image: images.map((img) => ({
       "@type": "ImageObject",
       url: img.url,
@@ -180,7 +182,7 @@ export function ProductListJsonLd({ products }: { products: WheelProduct[] }) {
     "@type": "ItemList",
     name: "Velocity Forged Wheels",
     description: "Premium forged performance wheels available at Ultra Shine Auto, Nairobi.",
-    url: "https://ultrashineauto.co.ke/velocity-forged",
+    url: `${BASE_URL}/velocity-forged`,
     itemListElement: products.map((product, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -197,7 +199,7 @@ export function ProductListJsonLd({ products }: { products: WheelProduct[] }) {
           seller: {
             "@type": "AutoRepair",
             name: "Ultra Shine Auto",
-            url: "https://ultrashineauto.co.ke",
+            url: BASE_URL,
           },
         },
       },
@@ -230,14 +232,14 @@ export function ArticleJsonLd({ title, description, url, image, publishedAt, cat
     author: {
       "@type": "Organization",
       name: "Ultra Shine Auto",
-      url: "https://ultrashineauto.co.ke",
+      url: BASE_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "Ultra Shine Auto",
       logo: {
         "@type": "ImageObject",
-        url: "https://ultrashineauto.co.ke/ultrashine_auto_logo.png",
+        url: `${BASE_URL}/ultrashine_auto_logo.png`,
       },
     },
   };

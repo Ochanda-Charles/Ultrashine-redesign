@@ -13,6 +13,7 @@ import { sanityFetch } from "@/sanity/lib/fetch";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanitySiteSettings } from "@/sanity/lib/types";
+import { BASE_URL, DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -52,22 +53,22 @@ export const metadata: Metadata = {
     "auto body protection Kenya",
     "Ultra Shine Auto",
   ],
-  metadataBase: new URL("https://ultrashineauto.co.ke"),
+  metadataBase: new URL(BASE_URL),
   alternates: {
-    canonical: "https://ultrashineauto.co.ke",
+    canonical: BASE_URL,
   },
   openGraph: {
     title:
       "Best Auto Detailing Nairobi | Premium Car Care | Ultra Shine Auto",
     description:
       "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
-    url: "https://ultrashineauto.co.ke",
+    url: BASE_URL,
     siteName: "Ultra Shine Auto",
     locale: "en_KE",
     type: "website",
     images: [
       {
-        url: "/images/og/og-image.jpg",
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "Ultra Shine Auto — Premium Auto Detailing in Nairobi, Kenya",
@@ -79,7 +80,7 @@ export const metadata: Metadata = {
     title: "Best Auto Detailing Nairobi | Ultra Shine Auto",
     description:
       "Professional car wrapping, PPF, ceramic coating, paint correction, and custom builds in Nairobi, Kenya.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,

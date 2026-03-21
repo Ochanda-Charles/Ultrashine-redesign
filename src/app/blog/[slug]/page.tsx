@@ -9,6 +9,7 @@ import { sanityFetch } from "@/sanity/lib/fetch";
 import { POST_BY_SLUG_QUERY, ALL_POSTS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityBlogPost } from "@/sanity/lib/types";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const imageUrl = post.coverImage
     ? urlFor(post.coverImage).width(1200).height(630).url()
-    : "/images/og/og-image.jpg";
+    : DEFAULT_OG_IMAGE;
   return {
     title: post.title,
     description: post.excerpt ?? `Read ${post.title} on the Ultra Shine Auto blog.`,
