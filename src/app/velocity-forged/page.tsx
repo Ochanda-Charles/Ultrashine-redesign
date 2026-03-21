@@ -5,6 +5,7 @@ import { sanityFetch } from "@/sanity/lib/fetch";
 import { ALL_WHEELS_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityWheelProduct, SanitySiteSettings } from "@/sanity/lib/types";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Forged Wheels Kenya | Velocity Forged Premium Wheels",
@@ -30,13 +31,13 @@ export const metadata: Metadata = {
     description: "Exclusive distributor of Velocity Forged performance wheels in East Africa. Aerospace-grade aluminum, custom finishes.",
     url: "https://ultrashineauto.co.ke/velocity-forged",
     type: "website",
-    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Velocity Forged premium wheels at Ultra Shine Auto" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Velocity Forged premium wheels at Ultra Shine Auto" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Velocity Forged Wheels | Ultra Shine Auto Nairobi",
     description: "Exclusive distributor of Velocity Forged performance wheels in East Africa.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

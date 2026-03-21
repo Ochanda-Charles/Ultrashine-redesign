@@ -2,11 +2,10 @@ import type { MetadataRoute } from "next";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { ALL_BUILDS_QUERY, ALL_POSTS_QUERY } from "@/sanity/lib/queries";
 import type { SanityBuild, SanityBlogPost } from "@/sanity/lib/types";
+import { BASE_URL } from "@/lib/constants";
 
 // Sanity always returns _updatedAt but our types don't include it
 type WithTimestamps<T> = T & { _updatedAt?: string };
-
-const BASE_URL = "https://ultrashineauto.co.ke";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static routes with priority

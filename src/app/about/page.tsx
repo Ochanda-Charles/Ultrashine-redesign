@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 import { AboutHero } from "@/components/sections/about/AboutHero";
 import { OurStory } from "@/components/sections/about/OurStory";
 import { MissionValues } from "@/components/sections/about/MissionValues";
@@ -33,13 +34,13 @@ export const metadata: Metadata = {
     description: "Meet the team behind East Africa's premier auto detailing studio in Nairobi, Kenya.",
     url: "https://ultrashineauto.co.ke/about",
     type: "website",
-    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "The Ultra Shine Auto team in Nairobi" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "The Ultra Shine Auto team in Nairobi" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "About Ultra Shine Auto | Nairobi",
     description: "Meet the team behind East Africa's premier auto detailing studio.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

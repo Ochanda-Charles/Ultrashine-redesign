@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 import { BlogClient } from "./BlogClient";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { ALL_POSTS_QUERY } from "@/sanity/lib/queries";
@@ -28,13 +29,13 @@ export const metadata: Metadata = {
     description: "Tips, build stories, product reviews, and industry insights from East Africa's premier auto detailing studio.",
     url: "https://ultrashineauto.co.ke/blog",
     type: "website",
-    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Ultra Shine Auto blog — auto detailing insights" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Ultra Shine Auto blog — auto detailing insights" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Auto Detailing Blog | Ultra Shine Auto",
     description: "Expert tips and insights from East Africa's premier auto detailing studio.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

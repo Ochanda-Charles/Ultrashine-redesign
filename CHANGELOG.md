@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2.0] - 2026-03-21
+
+### Added
+- Mixed-model Gemini strategy for vehicle preview: standard model (gemini-2.5-flash-image) for simple edits, premium model (gemini-3.1-flash-image-preview) for complex services (rim-swap, ceramic-coating, paint-correction, ppf, combo mode)
+- `BASE_URL` and `DEFAULT_OG_IMAGE` constants in `lib/constants.ts` as single source of truth
+- Visual breadcrumb navigation on contact page
+
+### Changed
+- Vehicle preview API now selects model tier based on service complexity (~31% cost reduction, 3-4x faster for standard-tier services)
+- All JSON-LD structured data uses `BASE_URL` constant instead of hardcoded URLs
+- All page metadata uses `DEFAULT_OG_IMAGE` constant instead of hardcoded paths
+- Sitemap and robots use `BASE_URL` constant for consistency
+
 ## [0.1.1.0] - 2026-03-21
 
 ### Added

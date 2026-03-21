@@ -1,3 +1,9 @@
+// ─── Site-Wide Constants ─────────────────────────────────────────────────────
+// Single source of truth for values used across metadata, JSON-LD, and pages.
+
+export const BASE_URL = "https://ultrashineauto.co.ke";
+export const DEFAULT_OG_IMAGE = "/images/og/og-image.jpg";
+
 // Static constants for layout components that don't need CMS management
 
 export const navigation = [

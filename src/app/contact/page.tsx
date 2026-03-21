@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import ContactClient from "./ContactClient";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
@@ -13,6 +14,7 @@ import {
   BUSINESS_HOURS,
   INSTAGRAM_URL,
   FACEBOOK_URL,
+  DEFAULT_OG_IMAGE,
 } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -37,13 +39,13 @@ export const metadata: Metadata = {
     description: "Get in touch to book your premium auto detailing service in Nairobi, Kenya.",
     url: "https://ultrashineauto.co.ke/contact",
     type: "website",
-    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Contact Ultra Shine Auto Nairobi" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Contact Ultra Shine Auto Nairobi" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contact Ultra Shine Auto | Nairobi",
     description: "Book your premium auto detailing service in Nairobi, Kenya via WhatsApp, phone, or email.",
-    images: ["/images/og/og-image.jpg"],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
@@ -80,6 +82,7 @@ export default async function ContactPage() {
   return (
     <>
     <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Contact", href: "/contact" }]} />
+    <Breadcrumbs items={[{ label: "Contact", href: "/contact" }]} />
     <ContactClient
       heroLabel={heroLabel}
       heroTitle={heroTitle}
