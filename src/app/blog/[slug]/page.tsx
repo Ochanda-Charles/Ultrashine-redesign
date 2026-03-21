@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BreadcrumbJsonLd, ArticleJsonLd } from "@/components/seo/JsonLd";
 import { PortableText } from "next-sanity";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,9 +32,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post) return {};
 
+  const imageUrl = post.coverImage
+    ? urlFor(post.coverImage).width(1200).height(630).url()
+    : "/images/og/og-image.jpg";
   return {
-    title: `${post.title} | Ultra Shine Auto Blog`,
-    description: post.excerpt ?? "",
+    title: post.title,
+    description: post.excerpt ?? `Read ${post.title} on the Ultra Shine Auto blog.`,
+    alternates: { canonical: `https://ultrashineauto.co.ke/blog/${slug}` },
+    openGraph: {
+      title: `${post.title} | Ultra Shine Auto Blog`,
+      description: post.excerpt ?? "",
+      url: `https://ultrashineauto.co.ke/blog/${slug}`,
+      type: "article",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: post.title,
+      description: post.excerpt ?? "",
+      images: [imageUrl],
+    },
   };
 }
 
@@ -47,8 +65,21 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!post) notFound();
 
+  const coverImageUrl = post.coverImage
+    ? urlFor(post.coverImage).width(1200).height(675).url()
+    : undefined;
+
   return (
     <main className="pb-20 pt-28 sm:pb-24 sm:pt-32 lg:pt-40">
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Blog", href: "/blog" }, { name: post.title, href: `/blog/${slug}` }]} />
+      <ArticleJsonLd
+        title={post.title}
+        description={post.excerpt ?? ""}
+        url={`https://ultrashineauto.co.ke/blog/${slug}`}
+        image={coverImageUrl}
+        publishedAt={post.publishedAt}
+        category={post.category}
+      />
       <article className="mx-auto max-w-3xl px-4 sm:px-6">
         {/* Back link */}
         <Link
@@ -109,13 +140,37 @@ export default async function BlogPostPage({ params }: Props) {
           <p className="mt-2 text-sm text-charcoal-300">
             Get in touch with our team to discuss your project.
           </p>
-          <Link
-            href="/contact"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-charcoal-900 transition-colors hover:bg-brand-400"
-          >
-            Contact Us
-          </Link>
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-charcoal-900 transition-colors hover:bg-brand-400"
+            >
+              Book a Consultation
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-brand-500/30 hover:text-brand-400"
+            >
+              Browse Our Services
+            </Link>
+          </div>
         </div>
+
+        {/* Related pages for internal linking */}
+        <nav aria-label="Related pages" className="mt-12 border-t border-charcoal-700 pt-8">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-charcoal-400">Explore More</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/gallery" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+              View Our Gallery
+            </Link>
+            <Link href="/builds" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+              Signature Builds
+            </Link>
+            <Link href="/velocity-forged" className="rounded-full border border-charcoal-600 px-4 py-2 text-sm text-charcoal-300 transition-colors hover:border-brand-500/30 hover:text-brand-400">
+              Velocity Forged Wheels
+            </Link>
+          </div>
+        </nav>
       </article>
     </main>
   );

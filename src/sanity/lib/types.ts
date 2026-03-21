@@ -58,6 +58,7 @@ export interface SanityBuild {
   specTabs?: Array<{ tabName: string; specs: string[] }>
   gallery?: SanityImage[]
   angleShowcase?: Array<{ image: SanityImage; label: string }>
+  featuredVideoUrl?: string
   buildDuration?: string
   buildHours?: string
   description?: string

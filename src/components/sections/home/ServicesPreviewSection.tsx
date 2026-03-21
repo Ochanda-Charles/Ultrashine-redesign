@@ -46,7 +46,7 @@ export function ServicesPreviewSection({ services, sectionLabel, sectionTitle, s
                 {service.image ? (
                   <Image
                     src={urlFor(service.image).width(600).height(320).url()}
-                    alt={service.title}
+                    alt={`${service.title} — premium auto detailing service in Nairobi`}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />

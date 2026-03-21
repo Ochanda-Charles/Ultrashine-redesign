@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { AboutHero } from "@/components/sections/about/AboutHero";
 import { OurStory } from "@/components/sections/about/OurStory";
 import { MissionValues } from "@/components/sections/about/MissionValues";
@@ -10,9 +12,35 @@ import { urlFor } from "@/sanity/lib/image";
 import type { SanityTeamMember, SanitySiteSettings } from "@/sanity/lib/types";
 
 export const metadata: Metadata = {
-  title: "About Ultra Shine Auto | Award-Winning Auto Body Shop Nairobi",
+  title: "About Us | Award-Winning Auto Detailing Studio Nairobi",
   description:
-    "Meet the team behind East Africa's premier auto detailing studio. Our story, mission, values, and the passionate experts behind every flawless finish.",
+    "Meet the team behind East Africa's premier auto detailing studio. Our story, mission & the passionate experts delivering flawless finishes in Nairobi, Kenya.",
+  keywords: [
+    "auto detailing studio Nairobi",
+    "car care experts Kenya",
+    "professional detailers Nairobi",
+    "Ultra Shine Auto team",
+    "award-winning auto body shop",
+    "car detailing company Kenya",
+    "vehicle care specialists Nairobi",
+    "East Africa auto detailing",
+  ],
+  alternates: {
+    canonical: "https://ultrashineauto.co.ke/about",
+  },
+  openGraph: {
+    title: "About Ultra Shine Auto | Award-Winning Auto Detailing Nairobi",
+    description: "Meet the team behind East Africa's premier auto detailing studio in Nairobi, Kenya.",
+    url: "https://ultrashineauto.co.ke/about",
+    type: "website",
+    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "The Ultra Shine Auto team in Nairobi" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Ultra Shine Auto | Nairobi",
+    description: "Meet the team behind East Africa's premier auto detailing studio.",
+    images: ["/images/og/og-image.jpg"],
+  },
 };
 
 export default async function AboutPage() {
@@ -46,6 +74,8 @@ export default async function AboutPage() {
 
   return (
     <main>
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "About", href: "/about" }]} />
+      <Breadcrumbs items={[{ label: "About", href: "/about" }]} />
       <AboutHero
         label={siteSettings?.aboutHeroLabel}
         title={siteSettings?.aboutHeroTitle}

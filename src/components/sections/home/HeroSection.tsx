@@ -9,7 +9,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { buttonStyles } from "@/components/ui/Button";
-import { PreviewButton } from "@/components/features/VehiclePreview/PreviewButton";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -159,7 +158,12 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
             >
               {buttonText}
             </Link>
-            <PreviewButton size="lg" />
+            <Link
+              href="/gallery"
+              className={`${buttonStyles({ variant: "primary", size: "lg" })} px-8`}
+            >
+              View Our Work
+            </Link>
           </motion.div>
         </div>
 

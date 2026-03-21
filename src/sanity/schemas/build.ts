@@ -108,6 +108,12 @@ export default defineType({
         preview: { select: { title: 'label', media: 'image' } },
       }],
     }),
+    defineField({
+      name: 'featuredVideoUrl',
+      title: 'Featured YouTube Video URL',
+      description: 'YouTube embed URL (e.g. https://www.youtube.com/embed/VIDEO_ID). Leave empty to hide the video section.',
+      type: 'url',
+    }),
     defineField({ name: 'buildDuration', title: 'Build Duration (e.g. 5 years)', type: 'string' }),
     defineField({ name: 'buildHours', title: 'Build Hours (e.g. 5000+)', type: 'string' }),
   ],

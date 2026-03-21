@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import ContactClient from "./ContactClient";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
@@ -15,9 +16,35 @@ import {
 } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Contact Ultra Shine Auto | Book Your Detailing Service in Nairobi",
+  title: "Contact Us | Book Auto Detailing in Nairobi",
   description:
-    "Get in touch with Ultra Shine Auto. Contact us via WhatsApp, phone, or email to book your premium auto detailing service in Nairobi, Kenya.",
+    "Get in touch with Ultra Shine Auto via WhatsApp, phone, or email. Book your premium ceramic coating, PPF, or car wrap service in Nairobi, Kenya today!",
+  keywords: [
+    "book auto detailing Nairobi",
+    "contact Ultra Shine Auto",
+    "car detailing quote Nairobi",
+    "WhatsApp car detailing Kenya",
+    "auto detailing appointment Nairobi",
+    "ceramic coating booking Kenya",
+    "car wrap quote Nairobi",
+    "vehicle detailing consultation",
+  ],
+  alternates: {
+    canonical: "https://ultrashineauto.co.ke/contact",
+  },
+  openGraph: {
+    title: "Contact Ultra Shine Auto | Book Your Service in Nairobi",
+    description: "Get in touch to book your premium auto detailing service in Nairobi, Kenya.",
+    url: "https://ultrashineauto.co.ke/contact",
+    type: "website",
+    images: [{ url: "/images/og/og-image.jpg", width: 1200, height: 630, alt: "Contact Ultra Shine Auto Nairobi" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Ultra Shine Auto | Nairobi",
+    description: "Book your premium auto detailing service in Nairobi, Kenya via WhatsApp, phone, or email.",
+    images: ["/images/og/og-image.jpg"],
+  },
 };
 
 export default async function ContactPage() {
@@ -51,6 +78,8 @@ export default async function ContactPage() {
     : undefined;
 
   return (
+    <>
+    <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Contact", href: "/contact" }]} />
     <ContactClient
       heroLabel={heroLabel}
       heroTitle={heroTitle}
@@ -65,5 +94,6 @@ export default async function ContactPage() {
       facebookUrl={facebookUrl}
       googleMapsEmbedUrl={siteSettings?.googleMapsUrl}
     />
+    </>
   );
 }

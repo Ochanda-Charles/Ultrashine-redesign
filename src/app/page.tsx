@@ -1,3 +1,4 @@
+import { OrganizationJsonLd, LocalBusinessJsonLd } from "@/components/seo/JsonLd";
 import { HeroSection } from "@/components/sections/home/HeroSection";
 import { BrandTickerSection } from "@/components/sections/home/BrandTickerSection";
 import { WhyChooseSection } from "@/components/sections/home/WhyChooseSection";
@@ -59,6 +60,8 @@ export default async function Home() {
 
   return (
     <main>
+      <OrganizationJsonLd />
+      <LocalBusinessJsonLd />
       <HeroSection {...heroProps} />
       <BrandTickerSection brands={brandItems} />
       <WhyChooseSection

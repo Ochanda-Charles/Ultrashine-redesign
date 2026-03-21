@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { BUILD_BY_SLUG_QUERY, ALL_BUILDS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
@@ -10,6 +12,7 @@ import { TechSpecs } from "@/components/sections/builds/TechSpecs";
 import { DynoResults } from "@/components/sections/builds/DynoResults";
 import { BuildGallery } from "@/components/sections/builds/BuildGallery";
 import { BuildCTA } from "@/components/sections/builds/BuildCTA";
+import { BuildFeaturedVideo } from "@/components/sections/builds/BuildFeaturedVideo";
 import type { SanityBuild } from "@/sanity/lib/types";
 
 interface Props {
@@ -32,9 +35,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     tags: ["build"],
   });
   if (!build) return {};
+  const title = `${build.title}${build.nickname ? ` ${build.nickname}` : ""} Build`;
+  const description = build.subtitle ?? `A signature custom car build by Ultra Shine Auto, Nairobi.`;
+  const imageUrl = build.heroImage
+    ? urlFor(build.heroImage).width(1200).height(630).url()
+    : "/images/og/og-image.jpg";
   return {
-    title: `${build.title}${build.nickname ? ` ${build.nickname}` : ""} | Ultra Shine Auto`,
-    description: build.subtitle ?? `A signature build by Ultra Shine Auto.`,
+    title,
+    description,
+    keywords: ["custom car builds Nairobi", "vehicle modification Kenya", build.title, build.tag ?? "performance build"].filter(Boolean),
+    alternates: { canonical: `https://ultrashineauto.co.ke/builds/${slug}` },
+    openGraph: {
+      title: `${title} | Ultra Shine Auto`,
+      description,
+      url: `https://ultrashineauto.co.ke/builds/${slug}`,
+      type: "article",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: `${build.title} build by Ultra Shine Auto` }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: `${title} | Ultra Shine Auto`,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -88,6 +111,8 @@ export default async function BuildPage({ params }: Props) {
 
   return (
     <main>
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Builds", href: "/builds" }, { name: build.title, href: `/builds/${slug}` }]} />
+      <Breadcrumbs items={[{ label: "Builds", href: "/builds" }, { label: build.title, href: `/builds/${slug}` }]} />
       <BuildHero
         title={build.title}
         subtitle={build.subtitle}
@@ -100,6 +125,9 @@ export default async function BuildPage({ params }: Props) {
       <TechSpecs specTabs={build.specTabs} />
       <DynoResults dynoStats={build.dynoStats} />
       <BuildGallery images={galleryData} title={build.title} />
+      {build.featuredVideoUrl && (
+        <BuildFeaturedVideo videoUrl={build.featuredVideoUrl} title={build.title} />
+      )}
       <BuildCTA />
     </main>
   );

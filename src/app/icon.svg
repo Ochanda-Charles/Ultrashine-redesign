@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF5A4A"/>
+      <stop offset="100%" stop-color="#C0392B"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1A1A1A"/>
+      <stop offset="100%" stop-color="#0D0D0D"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background: rounded square -->
+  <rect width="512" height="512" rx="96" ry="96" fill="url(#bgGrad)"/>
+
+  <!-- Subtle border -->
+  <rect x="4" y="4" width="504" height="504" rx="92" ry="92" fill="none" stroke="#E74C3C" stroke-width="4" opacity="0.3"/>
+
+  <!-- "U" lettermark with racing red gradient -->
+  <g filter="url(#glow)">
+    <path d="
+      M 148 128
+      L 148 310
+      C 148 380 190 420 256 420
+      C 322 420 364 380 364 310
+      L 364 128
+      L 316 128
+      L 316 306
+      C 316 350 292 372 256 372
+      C 220 372 196 350 196 306
+      L 196 128
+      Z
+    " fill="url(#redGrad)"/>
+  </g>
+
+  <!-- Accent shine line across the U -->
+  <line x1="160" y1="200" x2="352" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="3" stroke-linecap="round"/>
+</svg>

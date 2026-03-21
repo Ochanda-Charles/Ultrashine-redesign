@@ -29,7 +29,8 @@ export const ALL_BUILDS_QUERY = groq`*[_type == "build"] | order(_createdAt asc)
 export const BUILD_BY_SLUG_QUERY = groq`*[_type == "build" && slug.current == $slug][0] {
   _id, title, subtitle, nickname, nicknameTranslation,
   heroImage, heroVideo, story, storyBlocks, stats, specTabs,
-  gallery, angleShowcase, buildDuration, buildHours, dynoStats, tag
+  gallery, angleShowcase, buildDuration, buildHours, dynoStats, tag,
+  featuredVideoUrl
 }`
 
 export const FEATURED_BUILD_QUERY = groq`*[_type == "build"] | order(_createdAt asc) [0] {

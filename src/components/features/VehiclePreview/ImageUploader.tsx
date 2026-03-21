@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Camera, ImageIcon } from "lucide-react";
+import { Camera, ImageIcon } from "lucide-react";
 import { loadAndResizeImage } from "@/lib/canvas-effects";
 import { fadeIn, scaleIn, smoothTransition } from "@/lib/animations";
 
@@ -19,7 +19,8 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -95,7 +96,7 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => galleryInputRef.current?.click()}
         className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 transition-all duration-300 sm:gap-4 sm:p-10 md:p-14 ${
           isDragging
             ? "border-brand-400 bg-brand-400/10 shadow-lg shadow-brand-400/10"
@@ -125,15 +126,28 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
               className="flex flex-col items-center gap-3"
             >
               <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-charcoal-700/80 p-3">
-                  <Upload className="h-6 w-6 text-brand-400" />
-                </div>
-                <div className="rounded-xl bg-charcoal-700/80 p-3">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    cameraInputRef.current?.click();
+                  }}
+                  className="rounded-xl bg-charcoal-700/80 p-3 transition-colors hover:bg-charcoal-600/80 active:bg-charcoal-500/80"
+                  aria-label="Take a photo"
+                >
                   <Camera className="h-6 w-6 text-brand-400" />
-                </div>
-                <div className="rounded-xl bg-charcoal-700/80 p-3">
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    galleryInputRef.current?.click();
+                  }}
+                  className="rounded-xl bg-charcoal-700/80 p-3 transition-colors hover:bg-charcoal-600/80 active:bg-charcoal-500/80"
+                  aria-label="Choose from gallery"
+                >
                   <ImageIcon className="h-6 w-6 text-brand-400" />
-                </div>
+                </button>
               </div>
 
               <div className="text-center">
@@ -141,18 +155,27 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
                   Drop your vehicle photo here
                 </p>
                 <p className="mt-1 text-xs text-charcoal-400 sm:text-sm">
-                  or tap to browse &middot; JPG, PNG up to 15MB
+                  or tap to take a photo or choose from gallery
                 </p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
+        {/* Camera input — opens camera on mobile */}
         <input
-          ref={inputRef}
+          ref={cameraInputRef}
           type="file"
           accept="image/*"
           capture="environment"
+          onChange={handleChange}
+          className="hidden"
+        />
+        {/* Gallery input — opens photo library / file picker on mobile */}
+        <input
+          ref={galleryInputRef}
+          type="file"
+          accept="image/*"
           onChange={handleChange}
           className="hidden"
         />

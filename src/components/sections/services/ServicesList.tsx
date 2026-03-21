@@ -71,7 +71,7 @@ export function ServicesList({ services }: Props) {
                     {service.image ? (
                       <Image
                         src={urlFor(service.image).width(800).height(500).url()}
-                        alt={service.title}
+                        alt={`${service.title} service at Ultra Shine Auto Nairobi`}
                         fill
                         className="object-cover transition-transform duration-500 hover:scale-105"
                       />
@@ -115,7 +115,7 @@ export function ServicesList({ services }: Props) {
                       className={buttonStyles({ variant: "whatsapp", size: "md" })}
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Get a Quote
+                      Get a {service.title} Quote
                     </a>
                   </div>
                 </div>
