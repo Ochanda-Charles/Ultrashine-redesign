@@ -74,7 +74,7 @@ export function BuildCTA() {
           <motion.a
             variants={staggerItem}
             transition={smoothTransition}
-            href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "builds")}
+            href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-whatsapp/20 transition-colors hover:bg-whatsapp-dark"

@@ -61,7 +61,7 @@ export default function ContactClient({
 }: ContactClientProps) {
   const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
   const trackedWhatsAppUrl = whatsappNumber
-    ? buildWhatsAppURL(whatsappNumber, WHATSAPP_MESSAGE, "contact")
+    ? buildWhatsAppURL(whatsappNumber, WHATSAPP_MESSAGE)
     : whatsappUrl;
 
   const contactCards = [

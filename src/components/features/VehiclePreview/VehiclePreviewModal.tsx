@@ -523,13 +523,11 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
         .join(", ")
     : activeLabel;
 
-  const previewServiceContext = comboMode ? "combo" : (activeService || "service");
   const whatsappHref = buildWhatsAppURL(
     WHATSAPP_NUMBER,
     comboMode && selectedServices.size > 0
       ? `Hi Ultrashine Auto! I'd like to book the following combo: ${comboLabels} for my vehicle.`
       : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`,
-    `preview-${previewServiceContext}`,
   );
 
   const hasActiveComboOrService = comboMode

@@ -138,7 +138,7 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
                 Preview on Your Car
               </Link>
               <a
-                href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+                href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE)}
                 onClick={() => trackAction("whatsapp_click", "velocity-forged")}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -231,7 +231,7 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
 
                   {/* CTA */}
                   <a
-                    href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+                    href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE)}
                 onClick={() => trackAction("whatsapp_click", "velocity-forged")}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -470,7 +470,7 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
             <a
-              href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+              href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE)}
                 onClick={() => trackAction("whatsapp_click", "velocity-forged")}
               target="_blank"
               rel="noopener noreferrer"

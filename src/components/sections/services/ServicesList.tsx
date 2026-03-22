@@ -53,11 +53,9 @@ export function ServicesList({ services }: Props) {
         <div className="flex flex-col gap-16 sm:gap-20 lg:gap-28">
           {services.map((service, i) => {
             const isEven = i % 2 === 0;
-            const serviceSlug = service.title.toLowerCase().replace(/\s+/g, "-");
             const whatsappHref = buildWhatsAppURL(
               WHATSAPP_NUMBER,
               `Hi! I'm interested in your ${service.title} service.`,
-              serviceSlug,
             );
 
             return (

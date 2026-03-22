@@ -19,7 +19,7 @@ export function CTABannerSection({ heading, description, whatsappNumber, phone }
   const ctaDescription =
     description ||
     "Get in touch today for a free consultation. We'll create a custom detailing plan tailored to your vehicle's needs.";
-  const waUrl = buildWhatsAppURL(whatsappNumber || WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "homepage-cta");
+  const waUrl = buildWhatsAppURL(whatsappNumber || WHATSAPP_NUMBER, WHATSAPP_MESSAGE);
   const phoneNumber = phone || PHONE;
 
   return (

@@ -135,17 +135,14 @@ export function RimPreviewSection({ wheels }: RimPreviewSectionProps) {
 
   if (wheels.length === 0) return null;
 
-  const wheelContext = selectedWheel ? `rims-${selectedWheel.model.toLowerCase().replace(/\s+/g, "-")}` : "rims";
   const whatsappHref = selectedWheel
     ? buildWhatsAppURL(
         WHATSAPP_NUMBER,
         `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`,
-        wheelContext,
       )
     : buildWhatsAppURL(
         WHATSAPP_NUMBER,
         "Hi Ultrashine Auto! I'm interested in Velocity Forged wheels.",
-        "rims",
       );
 
   return (

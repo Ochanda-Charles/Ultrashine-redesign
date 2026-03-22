@@ -13,7 +13,7 @@ interface FloatingWhatsAppProps {
 export function FloatingWhatsApp({ whatsappNumber, whatsappMessage }: FloatingWhatsAppProps) {
   const number = whatsappNumber || WHATSAPP_NUMBER;
   const message = whatsappMessage || WHATSAPP_MESSAGE;
-  const href = buildWhatsAppURL(number, message, "floating");
+  const href = buildWhatsAppURL(number, message);
 
   return (
     <motion.a

@@ -490,15 +490,11 @@ export function RimPreviewClient({ wheels }: Props) {
       ? `VF ${selectedWheel?.model ?? "Wheels"}`
       : activeServiceObj?.label ?? "Service";
 
-  const previewContext = activeService === "rim-swap" && selectedWheel
-    ? `rim-preview-${selectedWheel.model.toLowerCase().replace(/\s+/g, "-")}`
-    : `rim-preview-${activeService || "service"}`;
   const whatsappHref = buildWhatsAppURL(
     WHATSAPP_NUMBER,
     activeService === "rim-swap" && selectedWheel
       ? `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`
       : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`,
-    previewContext,
   );
 
   const canGenerate =

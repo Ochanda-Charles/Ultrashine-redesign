@@ -110,11 +110,8 @@ export function generateRefCode(context?: string): string {
 export function buildWhatsAppURL(
   number: string,
   message: string,
-  context?: string,
 ): string {
-  const refCode = generateRefCode(context);
-  const fullMessage = `${message} [Ref: ${refCode}]`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(fullMessage)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 // ─── GA4 Events ─────────────────────────────────────────────────────────────
