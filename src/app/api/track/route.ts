@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { google } from "googleapis";
+import { getSheetsClient, getSheetId } from "@/lib/sheets";
 
 // ─── Rate Limiting ──────────────────────────────────────────────────────────
 // Separate limiter for tracking endpoint (more generous than AI preview)
@@ -28,25 +28,6 @@ function checkRateLimit(ip: string): boolean {
   }
 
   return false;
-}
-
-// ─── Google Sheets Auth ─────────────────────────────────────────────────────
-
-function getSheetsClient() {
-  const keyJson = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-  if (!keyJson) return null;
-
-  try {
-    const credentials = JSON.parse(keyJson);
-    const auth = new google.auth.GoogleAuth({
-      credentials,
-      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-    });
-    return google.sheets({ version: "v4", auth });
-  } catch {
-    console.error("[track] Failed to parse GOOGLE_SERVICE_ACCOUNT_KEY");
-    return null;
-  }
 }
 
 // ─── Request Schema ─────────────────────────────────────────────────────────
@@ -82,7 +63,7 @@ export async function POST(request: Request) {
   }
 
   // Validate env
-  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetId = getSheetId();
   if (!sheetId || !process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
     // Silently succeed if not configured — allows dev without Sheets setup
     return NextResponse.json({ success: true, note: "sheets_not_configured" });
@@ -129,6 +110,10 @@ export async function POST(request: Request) {
     sanitize(body.refCode, 50),
   ];
 
+  // Contact actions that should auto-populate the Tracking tab
+  const contactActions = ["whatsapp_click", "phone_click", "email_click"];
+  const isContactAction = contactActions.includes(action);
+
   // Append to Google Sheet
   try {
     const sheets = getSheetsClient();
@@ -136,12 +121,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, note: "sheets_auth_failed" });
     }
 
+    // Always log to Website Leads
     await sheets.spreadsheets.values.append({
       spreadsheetId: sheetId,
       range: "Website Leads!A:I",
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [row] },
     });
+
+    // Auto-populate Tracking tab for contact actions
+    if (isContactAction) {
+      const channelLabels: Record<string, string> = {
+        whatsapp_click: "WhatsApp",
+        phone_click: "Phone",
+        email_click: "Email",
+      };
+
+      const trackingRow = [
+        date,                                           // Date
+        time,                                           // Time
+        channelLabels[action] || action,                // Channel
+        sanitize(body.page, 50),                        // Source Page
+        sanitize(body.serviceContext, 50),              // Service Context
+        sanitize(body.device, 20),                      // Device
+        "",                                             // Customer Name (Jose fills)
+        "Pending",                                      // Converted? (Jose fills)
+        "",                                             // Service Booked (Jose fills)
+        "",                                             // Deal Value (Jose fills)
+        "",                                             // Notes (Jose fills)
+      ];
+
+      await sheets.spreadsheets.values.append({
+        spreadsheetId: sheetId,
+        range: "Tracking!A:K",
+        valueInputOption: "USER_ENTERED",
+        requestBody: { values: [trackingRow] },
+      });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
