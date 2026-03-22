@@ -32,7 +32,8 @@ import { BlackoutControls } from "./controls/BlackoutControls";
 import { TintControls } from "./controls/TintControls";
 import { RimsControls } from "./controls/RimsControls";
 import { SimpleControls } from "./controls/SimpleControls";
-import { WHATSAPP_URL } from "@/lib/constants";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 import { requestAIPreview, requestComboPreview, imageToBase64 } from "@/lib/vehicle-preview";
 import type { EffectType, EffectParams } from "@/lib/canvas-effects";
 
@@ -401,6 +402,15 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
     aiCacheRef.current.clear();
   }, []);
 
+  // Track when AI preview completes (preview-to-WhatsApp funnel)
+  useEffect(() => {
+    if (aiStatus === "done") {
+      const label = comboMode ? `combo: ${comboLabels}` : activeLabel;
+      trackAction("vehicle_preview_used", "vehicle-preview", label);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiStatus]);
+
   const handleDownload = useCallback(async () => {
     if (!aiResultUrl) return;
     try {
@@ -513,11 +523,14 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
         .join(", ")
     : activeLabel;
 
-  const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
+  const previewServiceContext = comboMode ? "combo" : (activeService || "service");
+  const whatsappHref = buildWhatsAppURL(
+    WHATSAPP_NUMBER,
     comboMode && selectedServices.size > 0
       ? `Hi Ultrashine Auto! I'd like to book the following combo: ${comboLabels} for my vehicle.`
-      : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`
-  )}`;
+      : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`,
+    `preview-${previewServiceContext}`,
+  );
 
   const hasActiveComboOrService = comboMode
     ? selectedServices.size > 0
@@ -575,6 +588,7 @@ export function VehiclePreviewModal({ isOpen, onClose }: VehiclePreviewModalProp
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500"
+                    onClick={() => trackAction("whatsapp_click", "vehicle-preview", comboMode ? comboLabels : activeLabel)}
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Book Service</span>

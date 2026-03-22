@@ -32,7 +32,8 @@ import { BlackoutControls } from "@/components/features/VehiclePreview/controls/
 import { TintControls } from "@/components/features/VehiclePreview/controls/TintControls";
 import { RimsControls } from "@/components/features/VehiclePreview/controls/RimsControls";
 import { SimpleControls } from "@/components/features/VehiclePreview/controls/SimpleControls";
-import { WHATSAPP_URL } from "@/lib/constants";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 import { requestAIPreview, imageToBase64 } from "@/lib/vehicle-preview";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityWheelProduct } from "@/sanity/lib/types";
@@ -489,11 +490,16 @@ export function RimPreviewClient({ wheels }: Props) {
       ? `VF ${selectedWheel?.model ?? "Wheels"}`
       : activeServiceObj?.label ?? "Service";
 
-  const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
+  const previewContext = activeService === "rim-swap" && selectedWheel
+    ? `rim-preview-${selectedWheel.model.toLowerCase().replace(/\s+/g, "-")}`
+    : `rim-preview-${activeService || "service"}`;
+  const whatsappHref = buildWhatsAppURL(
+    WHATSAPP_NUMBER,
     activeService === "rim-swap" && selectedWheel
       ? `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`
-      : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`
-  )}`;
+      : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`,
+    previewContext,
+  );
 
   const canGenerate =
     activeService === "rim-swap" ? !!selectedWheel : !!activeService;
@@ -547,6 +553,7 @@ export function RimPreviewClient({ wheels }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500"
+                onClick={() => trackAction("whatsapp_click", "rim-preview", activeLabel)}
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Book Service</span>
@@ -877,6 +884,7 @@ export function RimPreviewClient({ wheels }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white transition-all hover:bg-emerald-500"
+                onClick={() => trackAction("whatsapp_click", "rim-preview", activeLabel)}
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 Enquire

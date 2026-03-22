@@ -20,6 +20,8 @@ import {
   smoothTransition,
   viewportOnce,
 } from "@/lib/animations";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
+import { WHATSAPP_MESSAGE } from "@/lib/constants";
 
 interface BusinessHour {
   day: string;
@@ -35,6 +37,7 @@ interface ContactClientProps {
   email: string;
   address: string;
   whatsappUrl: string;
+  whatsappNumber?: string;
   businessHours: BusinessHour[];
   instagramUrl?: string;
   facebookUrl?: string;
@@ -50,12 +53,16 @@ export default function ContactClient({
   email,
   address,
   whatsappUrl,
+  whatsappNumber,
   businessHours,
   instagramUrl,
   facebookUrl,
   googleMapsEmbedUrl,
 }: ContactClientProps) {
   const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+  const trackedWhatsAppUrl = whatsappNumber
+    ? buildWhatsAppURL(whatsappNumber, WHATSAPP_MESSAGE, "contact")
+    : whatsappUrl;
 
   const contactCards = [
     {
@@ -153,10 +160,11 @@ export default function ContactClient({
             className="flex justify-center"
           >
             <a
-              href={whatsappUrl}
+              href={trackedWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`${buttonStyles({ variant: "whatsapp", size: "lg" })} text-lg`}
+              onClick={() => trackAction("whatsapp_click", "contact")}
             >
               <MessageCircle className="h-6 w-6" />
               Chat on WhatsApp
@@ -207,6 +215,10 @@ export default function ContactClient({
                             : undefined
                         }
                         className="mt-1 block text-sm font-medium text-white transition-colors hover:text-brand-400"
+                        onClick={() => {
+                          if (card.href?.startsWith("tel:")) trackAction("phone_click", "contact");
+                          if (card.href?.startsWith("mailto:")) trackAction("email_click", "contact");
+                        }}
                       >
                         {card.value}
                       </a>

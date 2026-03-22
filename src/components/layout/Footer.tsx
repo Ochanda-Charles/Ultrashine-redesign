@@ -1,13 +1,11 @@
 import Link from "next/link";
 import {
-  Phone,
-  Mail,
   MapPin,
   Clock,
   Instagram,
   Facebook,
-  MessageCircle,
 } from "lucide-react";
+import { FooterContactLinks, FooterSocialWhatsApp } from "./FooterContactLinks";
 import {
   SITE_DESCRIPTION,
   PHONE,
@@ -67,7 +65,6 @@ export function Footer({
   const socials = [
     { platform: "Instagram", url: cmsSocial?.instagram || INSTAGRAM_URL, Icon: Instagram },
     { platform: "Facebook", url: cmsSocial?.facebook || FACEBOOK_URL, Icon: Facebook },
-    { platform: "WhatsApp", url: whatsappUrl, Icon: MessageCircle },
   ];
 
   return (
@@ -135,24 +132,7 @@ export function Footer({
           <div>
             <h3 className="mb-4 font-semibold text-white">Contact</h3>
             <ul className="space-y-3">
-              <li className="flex items-start gap-2 text-sm text-charcoal-300">
-                <Phone size={16} className="mt-0.5 shrink-0 text-brand-400" />
-                <a
-                  href={`tel:${phone.replace(/\s/g, "")}`}
-                  className="transition-colors hover:text-brand-400"
-                >
-                  {phone}
-                </a>
-              </li>
-              <li className="flex items-start gap-2 text-sm text-charcoal-300">
-                <Mail size={16} className="mt-0.5 shrink-0 text-brand-400" />
-                <a
-                  href={`mailto:${email}`}
-                  className="transition-colors hover:text-brand-400"
-                >
-                  {email}
-                </a>
-              </li>
+              <FooterContactLinks phone={phone} email={email} whatsappUrl={whatsappUrl} />
               <li className="flex items-start gap-2 text-sm text-charcoal-300">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-brand-400" />
                 <span>{address}</span>
@@ -188,6 +168,7 @@ export function Footer({
                 </a>
               ) : null
             )}
+            <FooterSocialWhatsApp url={whatsappUrl} />
           </div>
           <p className="text-sm text-charcoal-400">
             &copy; {new Date().getFullYear()} Ultrashine Auto. All rights

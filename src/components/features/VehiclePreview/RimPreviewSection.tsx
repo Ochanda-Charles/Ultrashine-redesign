@@ -11,7 +11,8 @@ import {
   Check,
 } from "lucide-react";
 import { ImageUploader } from "./ImageUploader";
-import { WHATSAPP_URL } from "@/lib/constants";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 import { requestAIPreview, imageToBase64 } from "@/lib/vehicle-preview";
 import { urlFor } from "@/sanity/lib/image";
 import {
@@ -134,13 +135,18 @@ export function RimPreviewSection({ wheels }: RimPreviewSectionProps) {
 
   if (wheels.length === 0) return null;
 
+  const wheelContext = selectedWheel ? `rims-${selectedWheel.model.toLowerCase().replace(/\s+/g, "-")}` : "rims";
   const whatsappHref = selectedWheel
-    ? `${WHATSAPP_URL}?text=${encodeURIComponent(
-        `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`
-      )}`
-    : `${WHATSAPP_URL}?text=${encodeURIComponent(
-        "Hi Ultrashine Auto! I'm interested in Velocity Forged wheels."
-      )}`;
+    ? buildWhatsAppURL(
+        WHATSAPP_NUMBER,
+        `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`,
+        wheelContext,
+      )
+    : buildWhatsAppURL(
+        WHATSAPP_NUMBER,
+        "Hi Ultrashine Auto! I'm interested in Velocity Forged wheels.",
+        "rims",
+      );
 
   return (
     <section className="py-20 sm:py-24 lg:py-32">
@@ -394,6 +400,7 @@ export function RimPreviewSection({ wheels }: RimPreviewSectionProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-500 sm:px-4 sm:py-2.5 sm:text-sm"
+                        onClick={() => trackAction("whatsapp_click", "velocity-forged", selectedWheel?.model || "rims")}
                       >
                         <MessageCircle className="h-4 w-4" />
                         <span className="hidden sm:inline">Enquire</span>

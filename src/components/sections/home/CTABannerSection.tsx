@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { MessageCircle, Phone } from "lucide-react";
 import { buttonStyles } from "@/components/ui/Button";
 import { fadeInUp, smoothTransition, viewportOnce } from "@/lib/animations";
-import { WHATSAPP_NUMBER, PHONE } from "@/lib/constants";
+import { WHATSAPP_NUMBER, PHONE, WHATSAPP_MESSAGE } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 
 interface CTABannerProps {
   heading?: string;
@@ -18,7 +19,7 @@ export function CTABannerSection({ heading, description, whatsappNumber, phone }
   const ctaDescription =
     description ||
     "Get in touch today for a free consultation. We'll create a custom detailing plan tailored to your vehicle's needs.";
-  const waUrl = `https://wa.me/${whatsappNumber || WHATSAPP_NUMBER}`;
+  const waUrl = buildWhatsAppURL(whatsappNumber || WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "homepage-cta");
   const phoneNumber = phone || PHONE;
 
   return (
@@ -48,6 +49,7 @@ export function CTABannerSection({ heading, description, whatsappNumber, phone }
             target="_blank"
             rel="noopener noreferrer"
             className={buttonStyles({ variant: "whatsapp", size: "lg" })}
+            onClick={() => trackAction("whatsapp_click", "homepage", "cta-banner")}
           >
             <MessageCircle className="h-5 w-5" />
             WhatsApp Us
@@ -55,6 +57,7 @@ export function CTABannerSection({ heading, description, whatsappNumber, phone }
           <a
             href={`tel:${phoneNumber.replace(/\s/g, "")}`}
             className={buttonStyles({ variant: "outline", size: "lg" })}
+            onClick={() => trackAction("phone_click", "homepage", "cta-banner")}
           >
             <Phone className="h-5 w-5" />
             {phoneNumber}

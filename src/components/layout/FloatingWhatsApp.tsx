@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 
 interface FloatingWhatsAppProps {
   whatsappNumber?: string;
@@ -12,7 +13,7 @@ interface FloatingWhatsAppProps {
 export function FloatingWhatsApp({ whatsappNumber, whatsappMessage }: FloatingWhatsAppProps) {
   const number = whatsappNumber || WHATSAPP_NUMBER;
   const message = whatsappMessage || WHATSAPP_MESSAGE;
-  const href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  const href = buildWhatsAppURL(number, message, "floating");
 
   return (
     <motion.a
@@ -20,6 +21,7 @@ export function FloatingWhatsApp({ whatsappNumber, whatsappMessage }: FloatingWh
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
+      onClick={() => trackAction("whatsapp_click", "floating")}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 1.5, type: "spring", stiffness: 200, damping: 20 }}

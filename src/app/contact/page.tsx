@@ -92,6 +92,7 @@ export default async function ContactPage() {
       email={email}
       address={address}
       whatsappUrl={whatsappUrl}
+      whatsappNumber={whatsappNumber}
       businessHours={businessHours}
       instagramUrl={instagramUrl}
       facebookUrl={facebookUrl}

@@ -10,7 +10,8 @@ import {
   smoothTransition,
   viewportOnce,
 } from "@/lib/animations";
-import { WHATSAPP_URL, PHONE, INSTAGRAM_URL } from "@/lib/constants";
+import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE, PHONE, INSTAGRAM_URL } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 
 export function BuildCTA() {
   return (
@@ -73,10 +74,11 @@ export function BuildCTA() {
           <motion.a
             variants={staggerItem}
             transition={smoothTransition}
-            href={WHATSAPP_URL}
+            href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "builds")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-whatsapp/20 transition-colors hover:bg-whatsapp-dark"
+            onClick={() => trackAction("whatsapp_click", "builds")}
           >
             <MessageCircle className="h-5 w-5" />
             Chat on WhatsApp
@@ -87,6 +89,7 @@ export function BuildCTA() {
             transition={smoothTransition}
             href={`tel:${PHONE.replace(/\s/g, "")}`}
             className="inline-flex items-center gap-2 rounded-full border border-charcoal-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-500 hover:border-brand-500"
+            onClick={() => trackAction("phone_click", "builds")}
           >
             <Phone className="h-5 w-5" />
             Call Us

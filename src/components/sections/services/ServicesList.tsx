@@ -8,7 +8,8 @@ import Image from "next/image";
 import { MessageCircle, Check } from "lucide-react";
 import { buttonStyles } from "@/components/ui/Button";
 import { urlFor } from "@/sanity/lib/image";
-import { WHATSAPP_URL } from "@/lib/constants";
+import { WHATSAPP_NUMBER } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 import type { SanityService } from "@/sanity/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,9 +53,12 @@ export function ServicesList({ services }: Props) {
         <div className="flex flex-col gap-16 sm:gap-20 lg:gap-28">
           {services.map((service, i) => {
             const isEven = i % 2 === 0;
-            const whatsappHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
-              `Hi! I'm interested in your ${service.title} service.`
-            )}`;
+            const serviceSlug = service.title.toLowerCase().replace(/\s+/g, "-");
+            const whatsappHref = buildWhatsAppURL(
+              WHATSAPP_NUMBER,
+              `Hi! I'm interested in your ${service.title} service.`,
+              serviceSlug,
+            );
 
             return (
               <div
@@ -113,6 +117,7 @@ export function ServicesList({ services }: Props) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`${buttonStyles({ variant: "whatsapp", size: "md" })} w-full text-center sm:w-auto`}
+                      onClick={() => trackAction("whatsapp_click", "services", service.title)}
                     >
                       <MessageCircle className="h-4 w-4 shrink-0" />
                       Get a Quote

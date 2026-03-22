@@ -9,6 +9,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
@@ -93,6 +94,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "-CnALgatiDp2OA7UvE8nxnxTXXMKYTvHGB_thT9URwo",
+  },
 };
 
 export default async function RootLayout({
@@ -134,6 +138,7 @@ export default async function RootLayout({
           whatsappNumber={siteSettings?.whatsappNumber}
           whatsappMessage={siteSettings?.whatsappMessage}
         />
+        <AnalyticsProvider />
       </body>
     </html>
   );

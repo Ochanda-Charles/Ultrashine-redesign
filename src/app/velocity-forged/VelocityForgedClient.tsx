@@ -13,7 +13,8 @@ import {
   slowTransition,
   viewportOnce,
 } from "@/lib/animations";
-import { WHATSAPP_URL, PHONE } from "@/lib/constants";
+import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE, PHONE } from "@/lib/constants";
+import { buildWhatsAppURL, trackAction } from "@/lib/tracking";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityWheelProduct } from "@/sanity/lib/types";
 import Link from "next/link";
@@ -137,7 +138,8 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
                 Preview on Your Car
               </Link>
               <a
-                href={WHATSAPP_URL}
+                href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+                onClick={() => trackAction("whatsapp_click", "velocity-forged")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-brand-500 hover:border-brand-500 sm:text-base"
@@ -229,7 +231,8 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
 
                   {/* CTA */}
                   <a
-                    href={WHATSAPP_URL}
+                    href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+                onClick={() => trackAction("whatsapp_click", "velocity-forged")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`mt-6 w-full ${buttonStyles({ variant: "outline", size: "sm" })}`}
@@ -467,7 +470,8 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
             <a
-              href={WHATSAPP_URL}
+              href={buildWhatsAppURL(WHATSAPP_NUMBER, WHATSAPP_MESSAGE, "velocity-forged")}
+                onClick={() => trackAction("whatsapp_click", "velocity-forged")}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonStyles({ variant: "whatsapp", size: "lg" })}
@@ -478,6 +482,7 @@ export function VelocityForgedClient({ wheels, heroImageUrl, galleryImageUrls = 
             <a
               href={`tel:${PHONE.replace(/\s/g, "")}`}
               className={buttonStyles({ variant: "outline", size: "lg" })}
+              onClick={() => trackAction("phone_click", "velocity-forged")}
             >
               Call for a Quote
             </a>
