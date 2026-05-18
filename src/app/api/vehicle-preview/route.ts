@@ -1,56 +1,134 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { ipLimiter, globalLimiter } from "@/lib/rate-limit";
 
 // ─── Google Gemini Vehicle Preview API ──────────────────────────────────────
 // Single-step pipeline: send car image + instruction → receive edited image.
-// Mixed-model strategy: standard (2.5 Flash) for simple edits, premium (3.1 Flash) for complex ones.
+// Uses the unified @google/genai SDK (the old @google/generative-ai SDK
+// reached EOL on 2025-11-30).
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY ?? "");
+const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY ?? "" });
 
 // ─── Model Tier Configuration ────────────────────────────────────────────────
-// Standard: fast & cheap for simple edits (color swaps, tints, blackouts)
-// Premium:  higher quality for nuanced/multi-image edits (rim-swap, combo, subtle finishes)
+// Standard: GA, ~3s per image, $0.039/img, fixed 1024px output. Strong on
+//           single-image edits (paint, wraps, tint, blackouts).
+// Premium:  Preview, ~$0.067/img. Explicitly designed for multi-image
+//           reference tasks — Google docs cite "up to 10 objects with
+//           high-fidelity," which is exactly what rim-swap needs (reference
+//           wheel + car). Standard model returns the unedited car for this
+//           case, hence the routing exception.
+//
+// thinkingLevel "minimal" keeps the premium path fast — "high" can add
+// 30-50% latency without quality gains on these prompts.
 
 const STANDARD_MODEL = "gemini-2.5-flash-image";
 const PREMIUM_MODEL = "gemini-3.1-flash-image-preview";
 
-const PREMIUM_SERVICES = new Set([
-  "rim-swap",        // multi-image reference matching
-  "ceramic-coating", // subtle gloss/reflection enhancement
-  "paint-correction",// precise imperfection removal
-  "ppf",             // barely-visible protective film
+const PREMIUM_SERVICES = new Set<string>([
+  "rim-swap", // multi-image reference; standard model under-performs here
 ]);
 
 // ─── Color Name Mapping ──────────────────────────────────────────────────────
+// Each named color carries a `kind` so the Gemini prompt can ask for the right
+// finish character (solid paint vs metallic flake vs pearl shimmer).
 
-const COLOR_NAMES: Record<string, string> = {
-  "#E74C3C": "Racing Red",
-  "#1A237E": "Midnight Blue",
-  "#F5F5F0": "Pearl White",
-  "#004225": "British Racing Green",
-  "#8C8C8C": "Nardo Grey",
-  "#FF6B35": "Sunset Orange",
-  "#4A148C": "Deep Purple",
-  "#1A1A1A": "Frozen Black",
-  "#00BCD4": "Miami Blue",
-  "#FFD600": "Solar Yellow",
-  "#C0C0C0": "Silver",
-  "#800020": "Burgundy",
-  "#2F4F4F": "Dark Slate",
-  "#DAA520": "Goldenrod",
-  "#FF1493": "Hot Pink",
-  "#228B22": "Forest Green",
-  "#4169E1": "Royal Blue",
-  "#D2691E": "Copper",
-  "#808000": "Olive",
-  "#FF4500": "Orange Red",
+type PaintKind = "solid" | "metallic" | "pearl";
+
+interface ColorInfo {
+  name: string;
+  kind: PaintKind;
+}
+
+const COLOR_INFO: Record<string, ColorInfo> = {
+  "#E74C3C": { name: "Racing Red", kind: "solid" },
+  "#1A237E": { name: "Midnight Blue", kind: "metallic" },
+  "#F5F5F0": { name: "Pearl White", kind: "pearl" },
+  "#004225": { name: "British Racing Green", kind: "solid" },
+  "#8C8C8C": { name: "Nardo Grey", kind: "solid" },
+  "#FF6B35": { name: "Sunset Orange", kind: "metallic" },
+  "#4A148C": { name: "Deep Purple", kind: "metallic" },
+  "#1A1A1A": { name: "Frozen Black", kind: "metallic" },
+  "#00BCD4": { name: "Miami Blue", kind: "solid" },
+  "#FFD600": { name: "Solar Yellow", kind: "solid" },
+  "#C0C0C0": { name: "Silver Metallic", kind: "metallic" },
+  "#800020": { name: "Burgundy", kind: "metallic" },
+  "#2F4F4F": { name: "Dark Slate", kind: "metallic" },
+  "#DAA520": { name: "Goldenrod", kind: "metallic" },
+  "#FF1493": { name: "Hot Pink", kind: "solid" },
+  "#228B22": { name: "Forest Green", kind: "solid" },
+  "#4169E1": { name: "Royal Blue", kind: "metallic" },
+  "#D2691E": { name: "Copper Metallic", kind: "metallic" },
+  "#808000": { name: "Olive", kind: "solid" },
+  "#FF4500": { name: "Orange Red", kind: "solid" },
 };
 
-function getColorName(hex?: string): string | undefined {
-  if (!hex) return undefined;
-  return COLOR_NAMES[hex.toUpperCase()] ?? hex;
+// Nearest-named-color resolver — turns custom hex picks into named anchors
+// the model can actually reason about. Gemini reads "#3A4F7E" as raw text.
+function hexToRgb(hex: string): [number, number, number] | null {
+  const clean = hex.replace("#", "");
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
 }
+
+function findNearestNamedColor(hex: string): ColorInfo | undefined {
+  const target = hexToRgb(hex);
+  if (!target) return undefined;
+  let best: { info: ColorInfo; distance: number } | undefined;
+  for (const [namedHex, info] of Object.entries(COLOR_INFO)) {
+    const rgb = hexToRgb(namedHex);
+    if (!rgb) continue;
+    const dist = Math.sqrt(
+      (target[0] - rgb[0]) ** 2 +
+        (target[1] - rgb[1]) ** 2 +
+        (target[2] - rgb[2]) ** 2,
+    );
+    if (!best || dist < best.distance) best = { info, distance: dist };
+  }
+  return best?.info;
+}
+
+function resolveColor(hex?: string): ColorInfo | undefined {
+  if (!hex) return undefined;
+  const upper = hex.toUpperCase();
+  if (COLOR_INFO[upper]) return COLOR_INFO[upper];
+  const nearest = findNearestNamedColor(upper);
+  if (!nearest) return undefined;
+  // Custom colors: we know the nearest name but can't infer paint kind
+  // reliably — default to solid so the model doesn't add fake flake.
+  return { name: `approximately ${nearest.name}`, kind: "solid" };
+}
+
+function paintKindClause(kind: PaintKind): string {
+  switch (kind) {
+    case "metallic":
+      return "metallic finish with fine flake catching the light";
+    case "pearl":
+      return "pearlescent finish with subtle multi-tone shimmer";
+    case "solid":
+    default:
+      return "solid finish";
+  }
+}
+
+// ─── Universal Preservation Clause ──────────────────────────────────────────
+// Appended to EVERY service prompt to fight background/lighting drift and
+// "AI helpfulness" — Gemini's habit of also cleaning tires, removing dirt,
+// or shifting time-of-day when only one specific change was requested.
+
+const PRESERVATION_CLAUSE = `
+
+CRITICAL PRESERVATION RULES — non-negotiable:
+- The output must be pixel-identical to the input except for the explicit change above.
+- Do NOT adjust the lighting, time of day, color temperature, exposure, or atmosphere.
+- Do NOT modify the background, ground, sky, or any element behind/around the car.
+- Do NOT clean dirt, road grime, water spots, brake dust, or wash the vehicle.
+- Do NOT change the camera angle, perspective, framing, or zoom level.
+- Do NOT alter, replace, "improve", or beautify any element that wasn't part of the requested change.
+- If you cannot make the requested change without modifying other elements, return the original image unchanged.`;
 
 // ─── Blackout Zone Descriptions ─────────────────────────────────────────────
 
@@ -59,7 +137,6 @@ const BLACKOUT_ZONE_LABELS: Record<string, string> = {
   "window-trim": "window trim and window chrome surrounds",
   "chrome-bumper": "bumper chrome trim and chrome accents",
   "trunk-chrome": "trunk chrome trim, rear diffuser chrome, and rear badge surround",
-  "roof": "roof panel",
   "side-mirrors": "side mirrors and wing mirrors",
 };
 
@@ -117,10 +194,24 @@ function describeWheelSize(size: number): string {
   return `${size}-inch diameter rims with an ultra-low-profile (almost stretched) tire — the sidewall should look as thin as physically realistic. Fill the wheel arches completely for maximum visual impact and a flush, aggressive stance.`;
 }
 
+// Wrap-finish texture descriptors — these matter more than the brand name,
+// because Gemini doesn't know what 3M / Avery / Hexis SKUs actually look like.
+function wrapFinishTexture(finish: string): string {
+  switch (finish) {
+    case "matte":
+      return "completely flat, no reflection, with an almost chalky non-reflective texture";
+    case "satin":
+      return "silky low-glare luster with a soft pearlescent sheen and subtle reflections";
+    case "gloss":
+    default:
+      return "glass-like high-gloss surface with sharp mirror reflections and crisp highlights";
+  }
+}
+
 function buildPrompt(
   service: string,
   color?: string,
-  colorName?: string,
+  colorInfo?: ColorInfo,
   finish?: string,
   brand?: string,
   wrapColorName?: string,
@@ -131,51 +222,124 @@ function buildPrompt(
   wheelDescription?: string,
   wheelSize?: number
 ): string {
-  switch (service) {
-    case "color-shift":
-      return `Change ONLY the car body paint color to ${colorName ?? color ?? "red"}. The paint should have a smooth, realistic automotive paint finish with proper reflections and highlights. Keep the background, wheels, windows, lights, interior, and ALL surroundings EXACTLY the same. Do not change the car model, shape, angle, or any other detail.`;
+  let main: string;
+  const colorName = colorInfo?.name ?? color ?? "red";
 
-    case "vinyl-wrap":
-      return `Apply a ${finish ?? "gloss"} ${wrapColorName ?? colorName ?? color ?? "dark blue"} vinyl wrap to ONLY the car body panels (hood, fenders, doors, bumpers, trunk, roof). The wrap should look like a professional ${brand ? brand + " " : ""}vinyl film with realistic ${finish ?? "gloss"} texture and proper light reflections. Keep the background, wheels, windows, lights, and all surroundings EXACTLY the same.`;
+  switch (service) {
+    case "color-shift": {
+      const finishClause = colorInfo
+        ? ` Apply it as a ${paintKindClause(colorInfo.kind)}.`
+        : "";
+      main = `Change ONLY the car's body paint color to ${colorName}.${finishClause} The paint should look like factory automotive paint with realistic reflections and panel highlights. Do not change the car model, shape, angle, wheels, windows, lights, or anything else.`;
+      break;
+    }
+
+    case "vinyl-wrap": {
+      const wrapName = wrapColorName ?? colorInfo?.name ?? color ?? "dark blue";
+      const safeFinish = finish ?? "gloss";
+      // brand intentionally NOT included in the prompt — Gemini doesn't know
+      // 3M / Avery / Hexis SKUs; brand stays in metadata only.
+      main = `Apply a ${safeFinish} ${wrapName} vinyl wrap to ONLY the car body panels (hood, fenders, doors, bumpers, trunk, roof). The wrap surface should have a ${wrapFinishTexture(safeFinish)} — this finish character is the most important detail. Do not change wheels, windows, lights, trim, or surroundings.`;
+      break;
+    }
 
     case "rims-powder-coat":
-      return `Change ONLY the wheel rims and alloy wheels to a ${colorName ?? color ?? "gold"} powder coat finish. The rims should have an even, smooth powder coated surface with metallic sheen. Keep the car body paint, tires, background, and everything else EXACTLY unchanged.`;
+      main = `Change ONLY the wheel rims and alloy wheels to a ${colorName} powder coat finish. Even, smooth, professionally coated. Preserve the EXACT existing spoke design, count, and shape — do not redesign the wheel. Do not change the tire color, tire sidewall, brake calipers, body paint, or anything else.`;
+      break;
 
     case "vinyl-blackout": {
       const zones = (blackoutZones ?? [])
         .map((z) => BLACKOUT_ZONE_LABELS[z] ?? z)
         .join(", ");
-      return `Apply a professional gloss black chrome delete treatment to the following areas of this car: ${zones || "all chrome trim"}. Make the chrome trim in those areas turn to smooth, even gloss black coating. Keep the car body paint color, background, wheels, and everything else EXACTLY the same.`;
+      main = `Apply a professional gloss black chrome-delete treatment to the following areas: ${zones || "all chrome trim"}. ONLY modify trim in those areas that is currently chrome, polished metal, or bright silver. If a targeted area is already body-colored, matte black, or non-chrome on this specific car, leave it unchanged — do not invent or fabricate chrome where none exists. Do not change body paint, windows, wheels, or any other element.`;
+      break;
     }
 
-    case "window-tint":
-      return `Apply ${tintPercentage ?? 35}% window tint to the ${tintArea === "windshield" ? "windshield" : "side and rear windows"} of this car. The tint should look like a professional ceramic window film — dark, even, and realistic. The ${tintPercentage ?? 35}% means ${(tintPercentage ?? 35) <= 20 ? "very dark, almost limo-dark" : (tintPercentage ?? 35) <= 35 ? "medium-dark" : "light"} tint. Keep the car body, paint color, background, and all other elements EXACTLY the same.`;
+    case "window-tint": {
+      const pct = tintPercentage ?? 35;
+      // Empirically-stronger anchoring so 5/20/35/50 produce distinguishable output.
+      const darknessClause =
+        pct <= 5
+          ? "near-opaque limo tint — windows look almost completely black, you cannot see inside at all"
+          : pct <= 20
+            ? "very dark tint — the silhouette of seats/headrests is just barely visible through the glass"
+            : pct <= 35
+              ? "medium tint — clearly tinted but the interior outline is still visible"
+              : "light tint — windows look subtly shaded, interior remains clearly visible";
+      const area =
+        tintArea === "windshield"
+          ? "ONLY the windshield"
+          : "ONLY the side windows and the rear window (NOT the windshield)";
+      main = `Apply ${pct}% professional ceramic window film to ${area} of this car. Visual result: ${darknessClause}. The tint should be even, with a subtle reflective quality. Do not modify the body paint, wheels, headlights, or any non-window element.`;
+      break;
+    }
 
     case "ceramic-coating":
-      return `Show this exact car with a professional ceramic coating applied. The paint should have an extremely deep, wet-look gloss with mirror-like reflections and dramatically enhanced color depth. The finish should look showroom-perfect — like the car was just detailed with a premium ceramic coating. Keep the EXACT same color, car model, angle, background, and all details. Only enhance the paint gloss and reflection quality.`;
+      main = `Apply a SUBTLE professional ceramic coating to this car's paint. The change should be modest and realistic — slightly deeper gloss, slightly richer color depth, slightly sharper reflections on the body panels. Do NOT add water droplets, do NOT add lens-flare highlights, do NOT oversaturate the color, do NOT make it look "wet". Treat this as a subtle 10-20% enhancement to gloss and reflection clarity ONLY on the painted body panels. Do not touch wheels, windows, tires, trim, or background.`;
+      break;
 
     case "paint-correction":
-      return `Show this exact car after professional paint correction and polishing. Remove all swirl marks, light scratches, oxidation, water spots, and paint imperfections. The paint should look absolutely flawless with perfect clarity, depth, and mirror-like reflections. Keep the EXACT same color, car model, angle, background, and all other details identical. Only improve the paint surface quality.`;
+      main = `Show this car after professional paint correction. ONLY if you can identify actual swirl marks, light scratches, water spots, or oxidation on the paint, remove them. Do NOT invent imperfections that aren't visible. Do NOT smooth away panel lines, character lines, badges, or factory details. Do NOT change the paint color or finish character. If no imperfections are visible in the photo, return the image unchanged.`;
+      break;
 
     case "ppf":
-      return `Show this exact car with paint protection film (PPF / clear bra) applied to the front bumper, hood, fenders, and side mirrors. The PPF should be subtly visible — a very slight glossy protective layer with barely visible edge lines where the film wrapping ends. The film should have a very slight orange-peel texture that catches light differently than bare paint. Keep the EXACT same color, car model, angle, background, and all other details unchanged.`;
+      main = `Show this car with paint protection film (PPF / clear bra) applied to the front bumper, hood, fenders, and side mirrors. PPF is meant to be NEARLY INVISIBLE — the change should be extremely subtle. Add only the faintest hint of additional gloss on the protected panels. Do NOT add visible edge lines, do NOT add visible orange-peel texture, do NOT make the film look thick or plasticky. If the result looks indistinguishable from the original, that's correct — PPF is supposed to look that way.`;
+      break;
 
     case "bodywork-repair":
-      return `Remove all dents, scratches, paint chips, scuffs, and body damage from this car. Make the bodywork look pristine, flawless, and factory-new. Keep the EXACT same paint color, car model, angle, background, and all other details identical. Only repair the body damage.`;
+      main = `Identify visible dents, scratches, paint chips, scuffs, or body damage on this car. If such damage is clearly visible, repair ONLY those specific areas — restore them to factory condition. Do NOT modify panels that are already undamaged. Do NOT smooth away factory character lines, panel gaps, or design features. Do NOT change the paint color, wheels, or any other element. If you cannot identify any clear damage in the image, return the image unchanged.`;
+      break;
 
     case "rim-swap": {
-      const sizeClause = wheelSize
-        ? ` ${describeWheelSize(wheelSize)}`
-        : "";
+      const sizeClause = wheelSize ? ` ${describeWheelSize(wheelSize)}` : "";
       const tireClause = wheelSize
-        ? ` The tire diameter (rim + sidewall) should stay close to the car's original overall wheel diameter so the ride height looks natural — only the rim-to-sidewall ratio changes.`
+        ? ` The tire's overall diameter (rim + sidewall combined) should stay close to the car's original overall wheel diameter so ride height looks natural — only the rim-to-sidewall ratio changes.`
         : "";
-      return `The FIRST image shows the exact wheel/rim design to use as reference. Replace ONLY the wheels/rims on the car in the SECOND image with wheels that look EXACTLY like the ones shown in the first reference image — same spoke pattern, same finish, same style. The wheels should be ${wheelSize ? `${wheelSize}-inch ` : ""}${wheelModel ?? "premium forged"} wheels.${sizeClause}${tireClause} ${wheelDescription ? `Additional details: ${wheelDescription}.` : ""} Fit them properly with correct proportions relative to the car, with realistic shadows, reflections, and depth. Keep the car body, paint color, background, and ALL other elements EXACTLY the same. Only change the wheel rims/alloys (and the tire sidewall profile as needed to match the new rim diameter).`;
+      const sizePrefix = wheelSize ? `${wheelSize}-inch ` : "";
+      const designNotes = wheelDescription
+        ? ` Design notes: ${wheelDescription}.`
+        : "";
+      main = `You are given TWO images.
+
+IMAGE ONE is a product/catalog photo of a wheel design. IGNORE the watermark text, brand logo, mounting hardware, background, and ambient lighting in this image. ONLY copy these visual properties from it:
+  - Exact spoke count
+  - Exact spoke shape, branching, and curvature pattern
+  - Exact finish character (gloss/matte/chrome/smoked/two-tone)
+  - Hub and center cap design
+  - Lip and barrel profile
+
+IMAGE TWO is the car to edit.
+
+Task: Replace ONLY the wheels/rims on the car in image two with ${sizePrefix}${wheelModel ?? "premium forged"} wheels that MATCH the design from image one as precisely as possible.${designNotes}
+
+Do NOT invent or substitute a different wheel design. If image one is unclear from this angle, faithfully approximate it rather than choosing a different aesthetic. The spoke count and branching pattern in your output must match image one — if the reference has 5 split-Y spokes, the output has 5 split-Y spokes (not 10 thin straight spokes).${sizeClause}${tireClause}
+
+Fit the wheels with realistic shadows, reflections, and depth. Do not change the car body, paint color, brake calipers, ride height, or background.`;
+      break;
     }
 
     default:
-      return `Enhance this car photo to look more professional and polished. Keep all details the same.`;
+      main = `Enhance this car photo to look more professional and polished. Keep all details the same.`;
   }
+
+  // Rim-swap intentionally overrides PRESERVATION_CLAUSE's "return original
+  // unchanged" escape hatch. The whole point of this service is wheel
+  // replacement — if we let the model bail out, it routinely returns the
+  // unedited car photo when the reference is hard to read.
+  if (service === "rim-swap") {
+    return (
+      main +
+      `
+
+MANDATORY OUTPUT REQUIREMENT — non-negotiable:
+- You MUST visibly replace the wheels in the output. Returning the original car photo unchanged is NOT acceptable.
+- If the reference wheel design is partially obscured, ambiguous, or hard to read, approximate it faithfully — do not skip the replacement.
+- Preserve the car body, paint, calipers, ride height, lighting, and background exactly as they appear in image two. Only the wheels change.
+- Do NOT adjust time of day, color temperature, or clean dirt/grime — leave everything except the wheels pixel-identical.`
+    );
+  }
+
+  return main + PRESERVATION_CLAUSE;
 }
 
 // ─── Gemini Image Edit ──────────────────────────────────────────────────────
@@ -184,43 +348,59 @@ async function editImageWithGemini(
   imageBase64: string,
   prompt: string,
   referenceImageBase64?: string,
-  modelId: string = STANDARD_MODEL
+  modelId: string = STANDARD_MODEL,
 ): Promise<string> {
-  const model = genAI.getGenerativeModel({
-    model: modelId,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    generationConfig: {
-      responseModalities: ["TEXT", "IMAGE"],
-    } as any,
-  });
-
   // Strip data URI prefix to get raw base64
   const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
-  const mimeType = imageBase64.match(/^data:(image\/\w+);/)?.[1] ?? "image/jpeg";
+  const mimeType =
+    imageBase64.match(/^data:(image\/\w+);/)?.[1] ?? "image/jpeg";
 
   // Build content parts — reference image first (if provided), then car image, then prompt
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const contentParts: any[] = [];
+  const contentParts: Array<
+    | { inlineData: { mimeType: string; data: string } }
+    | { text: string }
+  > = [];
 
   if (referenceImageBase64) {
-    const refData = referenceImageBase64.replace(/^data:image\/\w+;base64,/, "");
-    const refMime = referenceImageBase64.match(/^data:(image\/\w+);/)?.[1] ?? "image/jpeg";
+    const refData = referenceImageBase64.replace(
+      /^data:image\/\w+;base64,/,
+      "",
+    );
+    const refMime =
+      referenceImageBase64.match(/^data:(image\/\w+);/)?.[1] ?? "image/jpeg";
     contentParts.push({ inlineData: { mimeType: refMime, data: refData } });
   }
 
   contentParts.push({ inlineData: { mimeType, data: base64Data } });
   contentParts.push({ text: prompt });
 
-  const result = await model.generateContent(contentParts);
+  // Build config. Premium model adds thinkingLevel: "minimal" — Gemini 3 image
+  // models support a thinking step that, when high, can add 30-50% latency.
+  // Forcing minimal keeps consumer-facing generation snappy without changing cost.
+  //
+  // We intentionally do NOT force MEDIA_RESOLUTION_MEDIUM here: rim-swap needs
+  // the model to read fine spoke detail off the reference photo, and
+  // downsampling that on the way in caused visible quality regressions. Let
+  // Gemini pick its default resolution.
+  const isPremium = modelId === PREMIUM_MODEL;
+  const config: Record<string, unknown> = {
+    responseModalities: ["TEXT", "IMAGE"],
+  };
+  if (isPremium) {
+    config.thinkingConfig = { thinkingLevel: "minimal" };
+  }
 
-  const response = result.response;
+  const response = await ai.models.generateContent({
+    model: modelId,
+    contents: contentParts,
+    config,
+  });
+
   const parts = response.candidates?.[0]?.content?.parts;
-
   if (!parts) {
     throw new Error("Gemini returned no content");
   }
 
-  // Find the image part in the response
   for (const part of parts) {
     if (part.inlineData?.data) {
       const responseMime = part.inlineData.mimeType ?? "image/png";
@@ -279,11 +459,15 @@ function buildComboPrompt(services: ComboServiceInput[]): string {
 
   const instructions = services
     .map((s, i) => {
-      const colorName = getColorName(s.color) ?? s.wrapColorName;
+      const colorInfo =
+        resolveColor(s.color) ??
+        (s.wrapColorName
+          ? { name: s.wrapColorName, kind: "solid" as PaintKind }
+          : undefined);
       const prompt = buildPrompt(
         s.service,
         s.color,
-        colorName,
+        colorInfo,
         s.finish,
         s.brand,
         s.wrapColorName,
@@ -475,12 +659,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const colorName = getColorName(color) ?? safeWrapColorName;
+    const colorInfo =
+      resolveColor(color) ??
+      (safeWrapColorName
+        ? { name: safeWrapColorName, kind: "solid" as PaintKind }
+        : undefined);
 
     const prompt = buildPrompt(
       service,
       color,
-      colorName,
+      colorInfo,
       safeFinish,
       safeBrand,
       safeWrapColorName,

@@ -15,9 +15,85 @@ interface ImageUploaderProps {
   }) => void;
 }
 
+// Build a downscaled JPEG thumbnail of the resized ImageData for the
+// content-validation API. The classifier doesn't need full resolution —
+// 512px is plenty to identify "vehicle vs not" and keeps the round-trip fast.
+function buildValidationThumbnail(
+  imageData: ImageData,
+  maxSize = 512,
+): string | null {
+  const { width: w, height: h } = imageData;
+  const scale = Math.min(maxSize / Math.max(w, h), 1);
+  const tw = Math.max(1, Math.round(w * scale));
+  const th = Math.max(1, Math.round(h * scale));
+
+  const src = document.createElement("canvas");
+  src.width = w;
+  src.height = h;
+  const srcCtx = src.getContext("2d");
+  if (!srcCtx) return null;
+  srcCtx.putImageData(imageData, 0, 0);
+
+  const dst = document.createElement("canvas");
+  dst.width = tw;
+  dst.height = th;
+  const dstCtx = dst.getContext("2d");
+  if (!dstCtx) return null;
+  dstCtx.drawImage(src, 0, 0, tw, th);
+
+  const dataUrl = dst.toDataURL("image/jpeg", 0.75);
+
+  // Cleanup canvas memory
+  src.width = 0;
+  src.height = 0;
+  dst.width = 0;
+  dst.height = 0;
+
+  return dataUrl;
+}
+
+interface ValidationResponse {
+  valid?: boolean;
+  reason?: string;
+  error?: string;
+}
+
+async function validateImageContent(
+  imageDataUri: string,
+): Promise<ValidationResponse> {
+  // 15s cap — classifier is fast (~1-2s typical); if it hangs we'd rather
+  // fail open than block the user indefinitely.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch("/api/vehicle-preview/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: imageDataUri }),
+      signal: controller.signal,
+    });
+
+    if (res.status === 429) {
+      // Don't block on rate-limit — degrade to no-validation
+      return { valid: true };
+    }
+    if (!res.ok) {
+      const errBody = (await res.json().catch(() => ({}))) as ValidationResponse;
+      return { valid: false, reason: errBody.error ?? "Validation failed" };
+    }
+    return (await res.json()) as ValidationResponse;
+  } catch {
+    // Network / timeout — fail open
+    return { valid: true };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingLabel, setLoadingLabel] = useState("Processing image...");
   const [error, setError] = useState<string | null>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -37,9 +113,26 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
 
       setError(null);
       setIsLoading(true);
+      setLoadingLabel("Processing image...");
 
       try {
         const result = await loadAndResizeImage(file);
+
+        // Content validation — runs server-side via Gemini classifier.
+        setLoadingLabel("Checking image...");
+        const thumb = buildValidationThumbnail(result.imageData);
+        if (thumb) {
+          const validation = await validateImageContent(thumb);
+          if (validation.valid === false) {
+            setError(
+              validation.reason
+                ? `Can't use this image: ${validation.reason}. Try a clear photo of a single vehicle.`
+                : "This image doesn't look like a vehicle photo. Please upload a clear photo of a single car or vehicle.",
+            );
+            return;
+          }
+        }
+
         onImageLoaded({
           originalUrl: result.url,
           imageData: result.imageData,
@@ -114,7 +207,7 @@ export function ImageUploader({ onImageLoaded }: ImageUploaderProps) {
               className="flex flex-col items-center gap-3"
             >
               <div className="h-12 w-12 animate-spin rounded-full border-3 border-charcoal-600 border-t-brand-400" />
-              <p className="text-sm text-charcoal-300">Processing image...</p>
+              <p className="text-sm text-charcoal-300">{loadingLabel}</p>
             </motion.div>
           ) : (
             <motion.div

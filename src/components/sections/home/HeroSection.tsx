@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,50 +15,37 @@ gsap.registerPlugin(ScrollTrigger);
 const DEFAULT_TAGLINE = "East Africa's Premier Auto Detailing Studio";
 const DEFAULT_HEADING = "Transform Your Ride";
 
-const charEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const charVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: 0.3 + i * 0.04, duration: 0.5, ease: charEase },
-  }),
-};
-
-function StaggeredHeading({ heading }: { heading?: string }) {
+function HeroHeading({ heading }: { heading?: string }) {
   const raw = heading || DEFAULT_HEADING;
   const parts = raw.split(" ");
-  const words = parts.map((word, i) => ({
-    text: i < parts.length - 1 ? word + " " : word,
-    gold: i === parts.length - 1,
-  }));
+  const lead = parts.slice(0, -1).join(" ");
+  const accent = parts[parts.length - 1];
+  const shouldReduceMotion = useReducedMotion();
 
-  let charIndex = 0;
+  const className =
+    "font-display text-4xl font-bold leading-tight text-white sm:text-5xl md:text-6xl lg:text-[6.5625rem]";
+
+  if (shouldReduceMotion) {
+    return (
+      <h1 className={className}>
+        {lead && <>{lead} </>}
+        <span className="text-brand-400">{accent}</span>
+      </h1>
+    );
+  }
 
   return (
-    <h1 className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl md:text-6xl lg:text-[6.5625rem]">
-      {words.map((word, wi) => (
-        <span key={wi} className={`inline-flex ${word.gold ? "text-brand-400" : ""}`}>
-          {word.text.split("").map((char) => {
-            const idx = charIndex++;
-            return (
-              <motion.span
-                key={idx}
-                custom={idx}
-                variants={charVariants}
-                initial="hidden"
-                animate="visible"
-                className="inline-block"
-                style={char === " " ? { width: "0.3em" } : undefined}
-              >
-                {char === " " ? "\u00A0" : char}
-              </motion.span>
-            );
-          })}
-        </span>
-      ))}
-    </h1>
+    <motion.h1
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2, duration: 0.6, ease: easeOut }}
+      className={className}
+    >
+      {lead && <>{lead} </>}
+      <span className="text-brand-400">{accent}</span>
+    </motion.h1>
   );
 }
 
@@ -72,6 +59,7 @@ interface HeroProps {
 
 export function HeroSection({ heading, subheading, description, imageUrl, ctaText }: HeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const tagline = subheading || DEFAULT_TAGLINE;
   const desc = description || "";
   const heroImage = imageUrl || "/ultrashine_transparent.png";
@@ -79,6 +67,7 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
 
   useGSAP(
     () => {
+      if (shouldReduceMotion) return;
       // Subtle parallax on the car image
       gsap.to(".home-hero-car", {
         yPercent: 8,
@@ -91,7 +80,7 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
         },
       });
     },
-    { scope: containerRef }
+    { scope: containerRef, dependencies: [shouldReduceMotion] }
   );
 
   return (
@@ -132,14 +121,14 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
           </motion.p>
 
           <div className="mt-3 px-6 lg:px-0">
-            <StaggeredHeading heading={heading} />
+            <HeroHeading heading={heading} />
           </div>
 
           {desc && (
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9, duration: 0.7, ease: charEase }}
+              transition={{ delay: 0.9, duration: 0.7, ease: easeOut }}
               className="mt-4 max-w-lg px-6 text-base text-charcoal-300 sm:text-lg lg:px-0"
             >
               {desc}
@@ -149,7 +138,7 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.7, ease: charEase }}
+            transition={{ delay: 1.1, duration: 0.7, ease: easeOut }}
             className="mt-4 flex flex-col items-center gap-3 sm:flex-row lg:items-start"
           >
             <Link
@@ -171,7 +160,7 @@ export function HeroSection({ heading, subheading, description, imageUrl, ctaTex
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 1, ease: charEase }}
+          transition={{ delay: 0.5, duration: 1, ease: easeOut }}
           className="home-hero-car relative z-10 mx-auto mt-4 min-h-0 w-full max-w-5xl px-6 md:mt-0 md:flex-1 lg:w-[66%] lg:max-w-none xl:max-w-none"
         >
           <Image

@@ -20,7 +20,8 @@ export type TrackableAction =
   | "cta_clicked"
   | "vehicle_preview_used"
   | "service_page_viewed"
-  | "gallery_viewed";
+  | "gallery_viewed"
+  | "quote_submit";
 
 // Extend Window for gtag
 declare global {

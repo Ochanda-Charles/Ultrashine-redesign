@@ -6,7 +6,22 @@ export default defineType({
   type: 'document',
   fields: [
     defineField({ name: 'title', title: 'Car / Project Name', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'image', title: 'Image', type: 'image', options: { hotspot: true }, validation: (r) => r.required() }),
+    defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt Text',
+          description: 'Describe what the image shows (for accessibility and SEO).',
+          type: 'string',
+          validation: (r) => r.required().max(150),
+        }),
+      ],
+      validation: (r) => r.required(),
+    }),
     defineField({
       name: 'category',
       title: 'Category',

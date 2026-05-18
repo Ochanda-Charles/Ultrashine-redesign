@@ -149,7 +149,7 @@ export function GalleryClient({ galleryItems, testimonials }: Props) {
                   {item.image ? (
                     <Image
                       src={urlFor(item.image).width(600).height(400).url()}
-                      alt={item.title}
+                      alt={item.image.alt || `${item.title} — ${item.category}`}
                       fill
                       sizes="(max-width: 640px) 50vw, 25vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -239,7 +239,7 @@ export function GalleryClient({ galleryItems, testimonials }: Props) {
                     {currentItem.image ? (
                       <Image
                         src={urlFor(currentItem.image).width(1200).height(800).url()}
-                        alt={currentItem.title}
+                        alt={currentItem.image.alt || `${currentItem.title} — ${currentItem.category}`}
                         fill
                         className="rounded-lg object-contain"
                       />

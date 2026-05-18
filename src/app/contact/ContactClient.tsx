@@ -11,6 +11,7 @@ import {
   Facebook,
 } from "lucide-react";
 import { buttonStyles } from "@/components/ui/Button";
+import { QuoteRequestForm } from "@/components/sections/contact/QuoteRequestForm";
 import {
   fadeInUp,
   fadeInLeft,
@@ -157,7 +158,7 @@ export default function ContactClient({
             initial="hidden"
             animate="visible"
             transition={{ ...smoothTransition, delay: 0.3 }}
-            className="flex justify-center"
+            className="flex flex-col items-center gap-3"
           >
             <a
               href={trackedWhatsAppUrl}
@@ -169,7 +170,17 @@ export default function ContactClient({
               <MessageCircle className="h-6 w-6" />
               Chat on WhatsApp
             </a>
+            <p className="text-xs text-charcoal-500">
+              Fastest response — typically within minutes.
+            </p>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Quote Request Form */}
+      <section className="pb-12 sm:pb-16">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6">
+          <QuoteRequestForm whatsappUrl={trackedWhatsAppUrl} />
         </div>
       </section>
 

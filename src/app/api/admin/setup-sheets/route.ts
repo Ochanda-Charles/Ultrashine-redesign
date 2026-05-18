@@ -94,6 +94,44 @@ export async function POST(request: Request) {
       });
     }
 
+    // ── 2b. Ensure Quote Requests headers ───────────────────────────────
+    try {
+      const quoteCheck = await sheets.spreadsheets.values.get({
+        spreadsheetId: sheetId,
+        range: "Quote Requests!A1:K1",
+      });
+
+      if (
+        !quoteCheck.data.values ||
+        quoteCheck.data.values.length === 0
+      ) {
+        await sheets.spreadsheets.values.update({
+          spreadsheetId: sheetId,
+          range: "Quote Requests!A1:K1",
+          valueInputOption: "USER_ENTERED",
+          requestBody: {
+            values: [
+              [
+                "Date",
+                "Time",
+                "Name",
+                "Phone",
+                "Email",
+                "Service Interest",
+                "Vehicle",
+                "Message",
+                "Source Page",
+                "Device",
+                "Status",
+              ],
+            ],
+          },
+        });
+      }
+    } catch {
+      // Tab may not exist yet; ignore so the rest of setup proceeds.
+    }
+
     // ── 3. Set up Monthly Summary tab ───────────────────────────────────
 
     // Headers row

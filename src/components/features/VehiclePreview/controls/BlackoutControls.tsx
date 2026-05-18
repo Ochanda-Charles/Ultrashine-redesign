@@ -12,7 +12,6 @@ const BLACKOUT_ZONES = [
   { id: "window-trim", label: "Window Trim", description: "Chrome window surrounds" },
   { id: "chrome-bumper", label: "Chrome on Bumper", description: "Bumper chrome accents" },
   { id: "trunk-chrome", label: "Trunk Chrome + Diffuser", description: "Rear chrome trim" },
-  { id: "roof", label: "Roof Wrap", description: "Full roof panel" },
   { id: "side-mirrors", label: "Side Mirrors", description: "Wing mirror caps" },
 ];
 
