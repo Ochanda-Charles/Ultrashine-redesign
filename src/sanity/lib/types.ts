@@ -3,6 +3,7 @@ export interface SanityImage {
   _type: 'image'
   asset: { _ref: string; _type: 'reference' }
   hotspot?: { x: number; y: number }
+  alt?: string
 }
 
 // Services
@@ -87,6 +88,7 @@ export interface SanityTestimonial {
   quote: string
   clientName: string
   carModel?: string
+  rating?: number
 }
 
 // Wheel product
@@ -97,6 +99,7 @@ export interface SanityWheelProduct {
   description?: string
   image?: SanityImage
   specs: string[]
+  availableSizes?: number[]
 }
 
 // Blog post

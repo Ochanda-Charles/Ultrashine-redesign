@@ -95,6 +95,28 @@ function validateImageDataUri(dataUri: string): string | null {
 
 // ─── Prompt Builder ─────────────────────────────────────────────────────────
 
+// ─── Wheel Size Guidance ────────────────────────────────────────────────────
+// Translate a numeric diameter into prompt language the model can act on.
+// The tire profile and stance descriptors are what make different sizes
+// visually distinguishable in the generated output.
+
+function describeWheelSize(size: number): string {
+  if (size <= 17) {
+    return `${size}-inch diameter rims with a tall, comfortable tire sidewall (standard profile, classic OEM-like stance). Keep the wheel arch gap natural — do not lower the car.`;
+  }
+  if (size <= 19) {
+    return `${size}-inch diameter rims with a moderate tire sidewall (balanced sport profile). The wheels should look proportionate to the body and sit cleanly inside the wheel arches.`;
+  }
+  if (size <= 20) {
+    return `${size}-inch diameter rims with a sport tire sidewall (medium-low profile). The rim should clearly dominate the visible tire height with a confident, sporty stance.`;
+  }
+  if (size <= 21) {
+    return `${size}-inch diameter rims with a low-profile, stretched-look tire. The rim should be the dominant visual element — the tire sidewall should look slim. Fit aggressively into the wheel arches with a planted stance.`;
+  }
+  // 22 and up
+  return `${size}-inch diameter rims with an ultra-low-profile (almost stretched) tire — the sidewall should look as thin as physically realistic. Fill the wheel arches completely for maximum visual impact and a flush, aggressive stance.`;
+}
+
 function buildPrompt(
   service: string,
   color?: string,
@@ -106,7 +128,8 @@ function buildPrompt(
   tintPercentage?: number,
   tintArea?: string,
   wheelModel?: string,
-  wheelDescription?: string
+  wheelDescription?: string,
+  wheelSize?: number
 ): string {
   switch (service) {
     case "color-shift":
@@ -140,8 +163,15 @@ function buildPrompt(
     case "bodywork-repair":
       return `Remove all dents, scratches, paint chips, scuffs, and body damage from this car. Make the bodywork look pristine, flawless, and factory-new. Keep the EXACT same paint color, car model, angle, background, and all other details identical. Only repair the body damage.`;
 
-    case "rim-swap":
-      return `The FIRST image shows the exact wheel/rim design to use as reference. Replace ONLY the wheels/rims on the car in the SECOND image with wheels that look EXACTLY like the ones shown in the first reference image — same spoke pattern, same finish, same style. The wheels should be ${wheelModel ?? "premium forged"} wheels. ${wheelDescription ? `Additional details: ${wheelDescription}.` : ""} Fit them properly with correct proportions relative to the car, with realistic shadows, reflections, and depth. Keep the car body, paint color, tires, background, and ALL other elements EXACTLY the same. Only change the wheel rims/alloys.`;
+    case "rim-swap": {
+      const sizeClause = wheelSize
+        ? ` ${describeWheelSize(wheelSize)}`
+        : "";
+      const tireClause = wheelSize
+        ? ` The tire diameter (rim + sidewall) should stay close to the car's original overall wheel diameter so the ride height looks natural — only the rim-to-sidewall ratio changes.`
+        : "";
+      return `The FIRST image shows the exact wheel/rim design to use as reference. Replace ONLY the wheels/rims on the car in the SECOND image with wheels that look EXACTLY like the ones shown in the first reference image — same spoke pattern, same finish, same style. The wheels should be ${wheelSize ? `${wheelSize}-inch ` : ""}${wheelModel ?? "premium forged"} wheels.${sizeClause}${tireClause} ${wheelDescription ? `Additional details: ${wheelDescription}.` : ""} Fit them properly with correct proportions relative to the car, with realistic shadows, reflections, and depth. Keep the car body, paint color, background, and ALL other elements EXACTLY the same. Only change the wheel rims/alloys (and the tire sidewall profile as needed to match the new rim diameter).`;
+    }
 
     default:
       return `Enhance this car photo to look more professional and polished. Keep all details the same.`;
@@ -391,6 +421,7 @@ export async function POST(request: NextRequest) {
       wheelModel,
       wheelDescription,
       wheelImageBase64,
+      wheelSize,
     } = body as {
       service: string;
       color?: string;
@@ -403,6 +434,7 @@ export async function POST(request: NextRequest) {
       wheelModel?: string;
       wheelDescription?: string;
       wheelImageBase64?: string;
+      wheelSize?: number;
     };
 
     if (!service) {
@@ -427,6 +459,13 @@ export async function POST(request: NextRequest) {
     const safeFinish = finish && (VALID_FINISHES as readonly string[]).includes(finish) ? finish : undefined;
     const safeTintArea = tintArea && (VALID_TINT_AREAS as readonly string[]).includes(tintArea) ? tintArea : undefined;
     const safeBlackoutZones = blackoutZones?.filter((z) => z in BLACKOUT_ZONE_LABELS);
+    const safeWheelSize =
+      typeof wheelSize === "number" &&
+      Number.isInteger(wheelSize) &&
+      wheelSize >= 14 &&
+      wheelSize <= 26
+        ? wheelSize
+        : undefined;
 
     // Validate wheelImageBase64 if provided
     if (wheelImageBase64) {
@@ -449,11 +488,12 @@ export async function POST(request: NextRequest) {
       tintPercentage,
       safeTintArea,
       safeWheelModel,
-      safeWheelDescription
+      safeWheelDescription,
+      safeWheelSize
     );
 
     const modelId = PREMIUM_SERVICES.has(service) ? PREMIUM_MODEL : STANDARD_MODEL;
-    console.log(`[vehicle-preview] Processing ${service} via ${modelId}...`);
+    console.log(`[vehicle-preview] Processing ${service}${safeWheelSize ? ` @ ${safeWheelSize}"` : ""} via ${modelId}...`);
     const resultUrl = await editImageWithGemini(
       image,
       prompt,

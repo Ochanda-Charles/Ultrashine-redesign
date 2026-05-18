@@ -17,6 +17,7 @@ export interface AIPreviewRequest {
   wheelModel?: string;
   wheelDescription?: string;
   wheelImageBase64?: string;
+  wheelSize?: number; // diameter in inches (e.g. 19, 20, 21, 22)
 }
 
 export interface AIPreviewResponse {

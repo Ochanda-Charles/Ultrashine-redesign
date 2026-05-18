@@ -147,6 +147,41 @@ const SERVICE_CATEGORIES = [
   "Repair",
 ];
 
+// ─── Wheel Size Helpers ─────────────────────────────────────────────────────
+
+const DEFAULT_WHEEL_SIZES = [19, 20, 21, 22];
+
+const SIZE_STANCE_LABEL: Record<number, string> = {
+  17: "Stock-like",
+  18: "OEM-like",
+  19: "Balanced",
+  20: "Sporty",
+  21: "Aggressive",
+  22: "Maximum impact",
+  23: "Show-stopping",
+  24: "Statement",
+};
+
+function getStanceLabel(size: number): string {
+  return SIZE_STANCE_LABEL[size] ?? (size >= 22 ? "Maximum impact" : "Custom");
+}
+
+function getSizesForWheel(wheel: SanityWheelProduct | null): number[] {
+  const raw = wheel?.availableSizes;
+  if (!raw || raw.length === 0) return DEFAULT_WHEEL_SIZES;
+  return [...raw].sort((a, b) => a - b);
+}
+
+function pickDefaultSize(sizes: number[]): number {
+  if (sizes.length === 0) return 20;
+  if (sizes.includes(20)) return 20;
+  return sizes[Math.floor(sizes.length / 2)];
+}
+
+function rimSwapCacheKey(wheelId: string, size: number): string {
+  return `rim-swap:${wheelId}:${size}`;
+}
+
 // ─── Component ──────────────────────────────────────────────────────────────
 
 interface Props {
@@ -162,6 +197,7 @@ export function RimPreviewClient({ wheels }: Props) {
 
   // VF wheel selection (only used when activeService === "rim-swap")
   const [selectedWheel, setSelectedWheel] = useState<SanityWheelProduct | null>(null);
+  const [selectedSize, setSelectedSize] = useState<number | null>(null);
 
   // AI state
   const [aiResultUrl, setAiResultUrl] = useState<string | null>(null);
@@ -185,6 +221,7 @@ export function RimPreviewClient({ wheels }: Props) {
     setImage(null);
     setActiveService(null);
     setSelectedWheel(null);
+    setSelectedSize(null);
     setAiResultUrl(null);
     setAiStatus("idle");
     setAiError(null);
@@ -196,6 +233,7 @@ export function RimPreviewClient({ wheels }: Props) {
     setActiveService(service.id);
     setParams(service.defaultParams);
     setSelectedWheel(null);
+    setSelectedSize(null);
     setAiResultUrl(null);
     setAiStatus("idle");
     setAiError(null);
@@ -223,6 +261,7 @@ export function RimPreviewClient({ wheels }: Props) {
   const handleBackToServices = useCallback(() => {
     setActiveService(null);
     setSelectedWheel(null);
+    setSelectedSize(null);
     setAiResultUrl(null);
     setAiStatus("idle");
     setAiError(null);
@@ -231,7 +270,10 @@ export function RimPreviewClient({ wheels }: Props) {
   const handleWheelSelect = useCallback((wheel: SanityWheelProduct) => {
     setActiveService("rim-swap");
     setSelectedWheel(wheel);
-    const cached = aiCacheRef.current.get(`rim-swap:${wheel._id}`);
+    const sizes = getSizesForWheel(wheel);
+    const nextSize = pickDefaultSize(sizes);
+    setSelectedSize(nextSize);
+    const cached = aiCacheRef.current.get(rimSwapCacheKey(wheel._id, nextSize));
     if (cached) {
       setAiResultUrl(cached);
       setAiStatus("done");
@@ -244,13 +286,33 @@ export function RimPreviewClient({ wheels }: Props) {
     }
   }, []);
 
+  const handleSizeSelect = useCallback(
+    (size: number) => {
+      if (!selectedWheel) return;
+      setSelectedSize(size);
+      const cached = aiCacheRef.current.get(rimSwapCacheKey(selectedWheel._id, size));
+      if (cached) {
+        setAiResultUrl(cached);
+        setAiStatus("done");
+        setAiError(null);
+        setView("after");
+      } else {
+        setAiResultUrl(null);
+        setAiStatus("idle");
+        setAiError(null);
+      }
+    },
+    [selectedWheel],
+  );
+
   const handleGenerate = useCallback(() => {
     if (!image) return;
 
     // Build cache key
     let cacheKey: string;
     if (activeService === "rim-swap" && selectedWheel) {
-      cacheKey = `rim-swap:${selectedWheel._id}`;
+      const size = selectedSize ?? pickDefaultSize(getSizesForWheel(selectedWheel));
+      cacheKey = rimSwapCacheKey(selectedWheel._id, size);
     } else if (activeService) {
       cacheKey = [
         activeService,
@@ -308,6 +370,8 @@ export function RimPreviewClient({ wheels }: Props) {
             // Fall back to text-only if image fetch fails
           }
         }
+        const sizeToSend =
+          selectedSize ?? pickDefaultSize(getSizesForWheel(selectedWheel));
         return {
           image: base64,
           service: "rim-swap" as EffectType,
@@ -319,6 +383,7 @@ export function RimPreviewClient({ wheels }: Props) {
             .filter(Boolean)
             .join(". "),
           wheelImageBase64,
+          wheelSize: sizeToSend,
         };
       }
       return {
@@ -347,7 +412,7 @@ export function RimPreviewClient({ wheels }: Props) {
         setAiError(err instanceof Error ? err.message : "AI processing failed");
         setAiStatus("error");
       });
-  }, [image, activeService, selectedWheel, params]);
+  }, [image, activeService, selectedWheel, selectedSize, params]);
 
   // ── Controls renderer ─────────────────────────────────────────────────
 
@@ -371,6 +436,16 @@ export function RimPreviewClient({ wheels }: Props) {
   }
 
   function renderVFWheelSelector() {
+    const hasAnyCachedSize = (wheelId: string): boolean => {
+      const prefix = `rim-swap:${wheelId}:`;
+      for (const key of aiCacheRef.current.keys()) {
+        if (key.startsWith(prefix)) return true;
+      }
+      return false;
+    };
+
+    const sizesForSelected = getSizesForWheel(selectedWheel);
+
     return (
       <div className="flex flex-col gap-1.5">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-charcoal-600">
@@ -380,7 +455,7 @@ export function RimPreviewClient({ wheels }: Props) {
         <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 md:hidden">
           {wheels.map((wheel) => {
             const isSelected = selectedWheel?._id === wheel._id;
-            const hasCached = aiCacheRef.current.has(`rim-swap:${wheel._id}`);
+            const hasCached = hasAnyCachedSize(wheel._id);
             return (
               <button
                 key={wheel._id}
@@ -423,7 +498,7 @@ export function RimPreviewClient({ wheels }: Props) {
         <div className="hidden flex-col gap-2 md:flex">
           {wheels.map((wheel) => {
             const isSelected = selectedWheel?._id === wheel._id;
-            const hasCached = aiCacheRef.current.has(`rim-swap:${wheel._id}`);
+            const hasCached = hasAnyCachedSize(wheel._id);
             return (
               <button
                 key={wheel._id}
@@ -478,6 +553,75 @@ export function RimPreviewClient({ wheels }: Props) {
             );
           })}
         </div>
+
+        {/* ── Size selector — appears once a wheel is picked ── */}
+        {selectedWheel && sizesForSelected.length > 0 && (
+          <div className="mt-2 flex flex-col gap-1.5 rounded-xl border border-charcoal-800/60 bg-charcoal-900/40 p-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-charcoal-600">
+                Wheel Size
+              </p>
+              {selectedSize !== null && (
+                <span className="rounded bg-brand-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-brand-400">
+                  {selectedSize}&quot;
+                </span>
+              )}
+            </div>
+
+            <div
+              className="grid gap-1.5"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(
+                  sizesForSelected.length,
+                  5,
+                )}, minmax(0, 1fr))`,
+              }}
+            >
+              {sizesForSelected.map((size) => {
+                const isActive = selectedSize === size;
+                const isCached = aiCacheRef.current.has(
+                  rimSwapCacheKey(selectedWheel._id, size),
+                );
+                return (
+                  <button
+                    key={size}
+                    onClick={() => handleSizeSelect(size)}
+                    title={`${size}-inch — ${getStanceLabel(size)}`}
+                    className={`relative flex flex-col items-center justify-center rounded-lg py-1.5 text-center transition-all duration-200 ${
+                      isActive
+                        ? "bg-charcoal-800/90 ring-1 ring-brand-400/40"
+                        : "bg-charcoal-800/30 hover:bg-charcoal-800/60"
+                    }`}
+                  >
+                    <span
+                      className={`text-[13px] font-bold leading-none md:text-[14px] ${
+                        isActive ? "text-white" : "text-charcoal-300"
+                      }`}
+                    >
+                      {size}
+                      <span
+                        className={`ml-0.5 text-[9px] font-semibold ${
+                          isActive ? "text-brand-400" : "text-charcoal-600"
+                        }`}
+                      >
+                        &quot;
+                      </span>
+                    </span>
+                    {isCached && (
+                      <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedSize !== null && (
+              <p className="text-center text-[10px] font-medium text-brand-400">
+                {getStanceLabel(selectedSize)} fitment
+              </p>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -487,18 +631,20 @@ export function RimPreviewClient({ wheels }: Props) {
   const activeServiceObj = SERVICES.find((s) => s.id === activeService);
   const activeLabel =
     activeService === "rim-swap"
-      ? `VF ${selectedWheel?.model ?? "Wheels"}`
+      ? `VF ${selectedWheel?.model ?? "Wheels"}${selectedSize ? ` ${selectedSize}"` : ""}`
       : activeServiceObj?.label ?? "Service";
 
   const whatsappHref = buildWhatsAppURL(
     WHATSAPP_NUMBER,
     activeService === "rim-swap" && selectedWheel
-      ? `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model} wheels for my vehicle.`
+      ? `Hi Ultrashine Auto! I'm interested in the Velocity Forged ${selectedWheel.model}${selectedSize ? ` in ${selectedSize}"` : ""} wheels for my vehicle.`
       : `Hi Ultrashine Auto! I'd like to book ${activeLabel} for my vehicle.`,
   );
 
   const canGenerate =
-    activeService === "rim-swap" ? !!selectedWheel : !!activeService;
+    activeService === "rim-swap"
+      ? !!selectedWheel && selectedSize !== null
+      : !!activeService;
 
   // ── Render ────────────────────────────────────────────────────────────
 
